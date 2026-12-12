@@ -6,7 +6,7 @@
 <title>SURI V21 — Adaptive Workspace &amp; Smart Document Engine</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2318392E'/%3E%3Ccircle cx='28' cy='28' r='12' fill='none' stroke='%23D4E7C8' stroke-width='4'/%3E%3Cline x1='37' y1='37' x2='49' y2='49' stroke='%2354836A' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
 <style>
-:root{--forest:#18392E;--secondary:#54836A;--sage:#D4E7C8;--bg:#F5F7F4;--white:#fff;--text:#1E2924;--muted:#6B7A72;--line:#DDE5DE;--line2:#C7D3CA;--warn:#E9B949;--crit:#D9534F;--ok:#3E8E5A;--info:#4F7CAC;--sb-w:264px;--topbar-h:64px;--r:14px;--rs:9px;--sh:0 1px 2px rgba(24,57,46,.06),0 4px 12px rgba(24,57,46,.06);--sh-lg:0 16px 48px rgba(24,57,46,.18);--font:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--grad-hero:linear-gradient(135deg,#18392E 0%,#2d5a47 50%,#54836A 100%)}
+:root{--forest:#18392E;--secondary:#54836A;--sage:#D4E7C8;--doc-preview:#E9EFEB;--bg:#F7F9F7;--white:#FFFFFF;--text:#26352E;--muted:#75817A;--line:#DCE3DE;--ui-warning:#C98B35;--ui-danger:#C94C4C;--line2:#C7D3CA;--warn:#E9B949;--crit:#D9534F;--ok:#3E8E5A;--info:#4F7CAC;--sb-w:264px;--topbar-h:64px;--r:14px;--rs:9px;--sh:0 1px 2px rgba(24,57,46,.06),0 4px 12px rgba(24,57,46,.06);--sh-lg:0 16px 48px rgba(24,57,46,.18);--font:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--grad-hero:linear-gradient(135deg,#18392E 0%,#2d5a47 50%,#54836A 100%)}
 [data-theme="dark"]{--bg:#0B1510;--white:#14201A;--text:#E4EDE7;--muted:#94A89B;--line:#1F2D26;--line2:#2D4036;--sage:#24382D;--forest:#9FD3B0;--secondary:#7DB894;--sh:0 1px 2px rgba(0,0,0,.5),0 4px 16px rgba(0,0,0,.4);--sh-lg:0 16px 48px rgba(0,0,0,.6);--grad-hero:linear-gradient(135deg,#0B1510 0%,#14201A 50%,#1f3a2c 100%)}
 *{box-sizing:border-box}html,body{margin:0;padding:0;height:100%}html{transition:background .3s,color .3s}
 body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
@@ -630,7 +630,7 @@ const dashboardMod = {
     const verified = manhours.filter(m => m.verified).reduce((a, m) => a + Number(m.hours || 0), 0);
     const estimated = manhours.filter(m => !m.verified).reduce((a, m) => a + Number(m.hours || 0), 0);
     const lti = incidents.filter(i => i.type === 'Lost Time Injury').length;
-    const recordable = lti + incidents.filter(i => i.type === 'Medical Treatment').length;
+    const recordable = incidents.some(i=>typeof i.recordable!=='boolean') ? null : incidents.filter(i=>i.recordable===true).length;
     const openCA = correctives.filter(c => c.status !== 'Closed').length;
     const overdueCA = correctives.filter(c => c.status !== 'Closed' && c.targetDate && new Date(c.targetDate) < new Date()).length;
     const grid = h('div', { class: 'grid kpi' });
@@ -639,7 +639,7 @@ const dashboardMod = {
       ['Employees', employees.length, '', I.grid], ['Man-hours (verified)', verified.toLocaleString(), '', I.refresh],
       ['Man-hours (estimated)', estimated.toLocaleString(), '', I.refresh],
       ['Lost Time Injuries', lti, lti > 0 ? 'warn' : 'ok', I.bell],
-      ['Recordable incidents', recordable, recordable > 0 ? 'warn' : 'ok', I.bell],
+      ['Recordable incidents', recordable == null ? 'Unclassified' : recordable, recordable == null || recordable > 0 ? 'warn' : 'ok', I.bell],
       ['Open corrective actions', openCA, openCA > 0 ? 'warn' : 'ok', I.edit],
       ['Overdue corrective actions', overdueCA, overdueCA > 0 ? 'crit' : 'ok', I.trash],
     ];
