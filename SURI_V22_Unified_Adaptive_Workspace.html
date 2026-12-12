@@ -1830,6 +1830,7 @@ function renderShell() {
   else if (route === 'import') mod = importMod;
   else if (route === 'activity') mod = activityMod;
   else if (route === 'calendar') mod = calendarMod;
+  else if (route === 'iso-ims') mod = v22IsoModule;
   else if (route === 'safety-forms') mod = safetyFormsLibrary;
   else if (route === 'projects') mod = v16Projects;
   else if (route === 'companies') mod = {async render(root){await makeCRUD(CRUD_MODULES.companies).render(root);root.prepend(h('div',{class:'card'},h('h2',{},'Company tasks'),h('p',{class:'small'},'Open the shared task board and calendar; tasks are not duplicated.'),h('button',{class:'btn',onclick:()=>{location.hash='#/calendar';}},'Open Calendar & Tasks')));}};
@@ -3029,6 +3030,42 @@ const v21RouteHistory=[];
 let v21NavigatingBack=false;
 function v21GoBack(){const target=v21RouteHistory.pop()||'#/dashboard';if(target===location.hash)return;v21NavigatingBack=true;location.hash=target;}
 window.addEventListener('hashchange', e => {const oldHash=new URL(e.oldURL).hash;if(!v21NavigatingBack && /^#\/.+/.test(oldHash) && oldHash!==location.hash)v21RouteHistory.push(oldHash);v21NavigatingBack=false;renderShell();setupGlobalSearch();});
+// Improve the shared form editor without changing its storage format or row limit.
+const v22OriginalDoc = v20Doc;
+v20Doc = function(def, record) {
+ v22OriginalDoc(def, record);
+ if (def[0] !== 'toolbox') return;
+ const dialogs = document.querySelectorAll('.modal');
+ const dialog = dialogs[dialogs.length - 1];
+ const table = dialog?.querySelector('.v20table');
+ if (!table) return;
+ const add = [...dialog.querySelectorAll('button')].find(b => b.textContent.trim() === '+ Add row');
+ if (add) { add.textContent = '+ Add participant'; add.title = 'Add another participant'; add.setAttribute('aria-label','Add another participant'); }
+ const heading = h('h3',{style:{margin:'20px 0 8px',color:'var(--forest)'}},'Participants');
+ table.parentElement.before(heading);
+};
+const v22FormStyle = document.createElement('style');
+v22FormStyle.textContent = `.modal:has(.v20table) .form-grid{gap:14px 16px}.modal:has(.v20table) .form-grid label{display:flex;flex-direction:column;gap:6px;color:var(--text);font-weight:600}.modal:has(.v20table) .form-grid input,.modal:has(.v20table) .form-grid textarea{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}.modal:has(.v20table) .form-grid label:has(textarea){grid-column:1/-1}.v20table{border-collapse:collapse;min-width:650px;width:100%}.v20table th,.v20table td{border:1px solid var(--line);padding:9px}.v20table th{background:var(--doc-preview);color:var(--forest)}.v20table input,.v20table textarea{min-height:42px;border:1px solid var(--line);border-radius:8px;padding:8px}.modal:has(.v20table) .btn{min-height:40px;border-radius:8px}`;
+document.head.append(v22FormStyle);
+// Shared presentation for context forms; the underlying records and editors remain unchanged.
+v20Preview = function(def, record) {
+ if (def[1] === 'Minutes of Meeting') return momPreview(def, record);
+ const [route, title, fields, columns, seeds] = def;
+ const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const meta = record?.meta || {};
+ const keys = [...new Set(['Company','Project','Document number','Revision','Date',...fields])];
+ const long = /discussion|actions|agenda|decisions|objectives|remarks|controls/i;
+ const details = keys.filter(k => !long.test(k));
+ const notes = keys.filter(k => long.test(k));
+ const rows = record?.rows || (seeds || ['','','']).map(x => [x]);
+ const value = k => esc(meta[k] || 'Not recorded');
+ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title><style>
+ *{box-sizing:border-box}body{margin:0;background:#e9efeb;color:#26352e;font:14px/1.5 Arial,sans-serif}.paper{max-width:1040px;margin:28px auto;background:#fff;border:1px solid #dce3de;box-shadow:0 8px 32px #18392e18;padding:36px;border-radius:12px}.head{border-bottom:3px solid #54836a;padding-bottom:18px;margin-bottom:24px}.brand{font-size:11px;font-weight:bold;letter-spacing:.14em;color:#54836a;text-transform:uppercase}.head h1{color:#18392e;font-size:24px;margin:6px 0}.subtitle{color:#75817a;font-size:12px}.section{margin-top:24px}.section h2{font-size:14px;color:#18392e;margin:0 0 12px;padding-bottom:7px;border-bottom:1px solid #dce3de}.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.field{background:#f7f9f7;border:1px solid #dce3de;border-radius:8px;padding:10px 12px;min-width:0;overflow-wrap:anywhere}.field small{display:block;color:#75817a;font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}.note{white-space:pre-wrap;overflow-wrap:anywhere}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:520px;font-size:12px}th,td{border:1px solid #dce3de;padding:10px;text-align:left;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}th{background:#e9efeb;color:#18392e}td{height:38px}.signatures{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:56px}.signatures div{border-top:1px solid #75817a;text-align:center;padding-top:6px;font-size:11px;color:#75817a}.footer{margin-top:24px;padding-top:10px;border-top:1px solid #dce3de;color:#75817a;font-size:11px}@media(max-width:600px){.paper{margin:0;padding:20px;border-radius:0}.meta{grid-template-columns:repeat(2,minmax(0,1fr))}.signatures{gap:8px}}@media print{body{background:white}.paper{margin:0;padding:0;border:0;box-shadow:none;max-width:none}.scroll{overflow:visible}table{min-width:0}thead{display:table-header-group}tr,.field{break-inside:avoid}@page{size:A4 ${columns.length>6?'landscape':'portrait'};margin:12mm}}
+ </style></head><body><article class="paper"><header class="head"><div class="brand">SURI · Safety Management</div><h1>${esc(title)}</h1><div class="subtitle">Document reference: ${value('Document number')} · Revision: ${value('Revision')}</div></header><section class="section"><h2>Document information</h2><div class="meta">${details.map(k=>`<div class="field"><small>${esc(k)}</small>${value(k)}</div>`).join('')}</div></section>${notes.map(k=>`<section class="section"><h2>${esc(k)}</h2><div class="field note">${value(k)}</div></section>`).join('')}<section class="section"><h2>${route==='toolbox'?'Participants':'Details'}</h2><div class="scroll"><table><thead><tr><th>No.</th>${columns.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map((row,n)=>`<tr><td>${n+1}</td>${columns.map((c,i)=>`<td>${esc(row[i] ?? '') || '&nbsp;'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section><div class="signatures"><div>Prepared by</div><div>Reviewed by</div><div>Approved by</div></div><footer class="footer">SURI · Document preview · Approval not implied</footer></article></body></html>`;
+ const frame=h('iframe',{title:'Document preview',style:{width:'100%',height:'65vh',background:'white',border:'1px solid var(--line)'}});
+ frame.srcdoc=html;
+ modal({title:'Document preview',body:frame,size:'wide',footer:[h('button',{class:'btn',onclick:()=>v203Share(html,title)},'Share & distribute'),h('button',{class:'btn',onclick:()=>frame.contentWindow.print()},'Print / Save PDF'),h('button',{class:'btn primary',onclick:()=>v20Download(new Blob([html],{type:'text/html'}),title+(record?' - completed':' - blank')+'.html')},'Download HTML')]});
+};
 function startSuri(){try{if(!location.hash) location.hash='#/dashboard';renderShell();setupGlobalSearch();}catch(e){console.error(e);document.getElementById('app').textContent='SURI startup error: '+e.message;}}
 startSuri();
 </script>
