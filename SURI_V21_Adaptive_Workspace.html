@@ -1770,6 +1770,7 @@ function renderShell() {
   const main = h('div', { class: 'main' });
   const topbar = h('header', { class: 'topbar' });
   topbar.appendChild(h('button', { class: 'icon-btn menu-btn', onclick: () => sidebar.classList.toggle('mobile-open') }, I.menu));
+  topbar.appendChild(h('button', { class: 'icon-btn', title: 'Back to previous SURI page', 'aria-label': 'Back to previous SURI page', onclick: v21GoBack }, '←'));
   const bc = h('div', { class: 'bc' });
   topbar.appendChild(bc); topbar.appendChild(h('div', { class: 'tb-sp' }));
   const gsearch = h('div', { class: 'gsearch' }, I.search, h('input', { type: 'search', placeholder: 'Search records… (Ctrl+K)', id: 'gsearch' }));
@@ -1799,7 +1800,7 @@ function renderShell() {
 
   const route = (window.location.hash || '#/dashboard').replace(/^#\/?/, '') || 'dashboard';
   State.route = route;
-  bc.innerHTML = ''; bc.appendChild(h('span', {}, 'Workspace')); bc.appendChild(h('span', { class: 'sep' }, '/')); bc.appendChild(h('b', {}, NAV_LABEL[route] || 'Dashboard'));
+  bc.innerHTML = ''; bc.appendChild(h('button', {class:'btn sm', title:'Go to Dashboard', onclick:()=>{window.location.hash='#/dashboard';}}, 'Workspace')); bc.appendChild(h('span', { class: 'sep' }, '/')); bc.appendChild(h('b', {}, NAV_LABEL[route] || 'Dashboard'));
   sidebar.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
   const activeBtn = [...sidebar.querySelectorAll('.nav-link')].find(el => el.textContent.trim() === (NAV_LABEL[route] || ''));
   if (activeBtn) activeBtn.classList.add('active');
@@ -2920,7 +2921,10 @@ function setupGlobalSearch() {
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); const g = document.getElementById('gsearch'); if (g) g.focus(); }
 });
-window.addEventListener('hashchange', () => { renderShell(); setupGlobalSearch(); });
+const v21RouteHistory=[];
+let v21NavigatingBack=false;
+function v21GoBack(){const target=v21RouteHistory.pop()||'#/dashboard';if(target===location.hash)return;v21NavigatingBack=true;location.hash=target;}
+window.addEventListener('hashchange', e => {const oldHash=new URL(e.oldURL).hash;if(!v21NavigatingBack && /^#\/.+/.test(oldHash) && oldHash!==location.hash)v21RouteHistory.push(oldHash);v21NavigatingBack=false;renderShell();setupGlobalSearch();});
 function startSuri(){try{if(!location.hash) location.hash='#/dashboard';renderShell();setupGlobalSearch();}catch(e){console.error(e);document.getElementById('app').textContent='SURI startup error: '+e.message;}}
 startSuri();
 </script>
