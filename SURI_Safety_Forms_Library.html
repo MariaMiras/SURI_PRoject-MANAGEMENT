@@ -1,0 +1,361 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SURI Safety Forms Library</title><style>
+:root{
+  --forest:#18392E;--secondary:#54836A;--sage:#D4E7C8;--bg:#F5F7F4;--white:#fff;
+  --text:#1E2924;--muted:#6B7A72;--line:#DDE5DE;--line2:#C7D3CA;
+  --crit:#D9534F;--ok:#3E8E5A;--warn:#E9B949;--orange:#F0AD4E;--info:#4F7CAC;
+  --font:"Inter","Segoe UI",system-ui,sans-serif;--mono:Consolas,monospace;
+  --sh:0 1px 2px rgba(24,57,46,.06),0 2px 8px rgba(24,57,46,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:13.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0 0 .4em;font-weight:650;line-height:1.25}
+h1{font-size:1.3rem}h2{font-size:1.05rem}h3{font-size:.95rem}h4{font-size:.85rem}
+p{margin:0 0 .6em} small{font-size:.78rem;color:var(--muted)}
+:focus-visible{outline:2px solid var(--secondary);outline-offset:2px}
+
+/* Topbar Navigation */
+.topbar{background:var(--forest);color:#E8F1EA;padding:.55rem 1rem;display:flex;align-items:center;gap:.75rem;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.15);flex-wrap:wrap}
+.topbar .brand{font-weight:800;letter-spacing:.08em;font-size:1rem}
+.topbar .sub{font-size:.62rem;color:var(--sage);letter-spacing:.12em;text-transform:uppercase}
+.topbar .spacer{flex:1}
+.tab-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#E8F1EA;padding:.4rem .8rem;border-radius:7px;font:inherit;font-size:.8rem;cursor:pointer;transition:all .15s;white-space:nowrap}
+.tab-btn:hover{background:rgba(255,255,255,.15)}
+.tab-btn.active{background:var(--secondary);border-color:var(--secondary);color:#fff;font-weight:600}
+
+/* Main Layout */
+.container{max-width:1400px;margin:0 auto;padding:1rem}
+.view{display:none}
+.view.active{display:block}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh);padding:1rem 1.1rem;margin-bottom:1rem}
+.panel-title{font-size:.9rem;font-weight:650;margin:0 0 .65rem;color:var(--forest);display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.panel-title .spacer{flex:1}
+
+/* Forms */
+.field{display:flex;flex-direction:column;gap:.25rem;margin-bottom:.65rem}
+.field label{font-size:.76rem;font-weight:600;color:var(--text)}
+.field .req{color:var(--crit);margin-left:2px}
+input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{width:100%;padding:.45rem .6rem;border:1px solid var(--line2);border-radius:7px;background:var(--white);color:var(--text);font:inherit;font-size:.83rem;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--secondary);box-shadow:0 0 0 2px rgba(84,131,106,.15)}
+textarea{min-height:60px;resize:vertical}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 .8rem}
+.form-grid .full{grid-column:1/-1}
+@media(max-width:640px){.form-grid{grid-template-columns:1fr}}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:.35rem;padding:.42rem .75rem;border-radius:7px;border:1px solid var(--line2);background:var(--white);color:var(--text);font:inherit;font-size:.8rem;font-weight:550;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn:hover{background:var(--bg)}
+.btn.primary{background:var(--forest);border-color:var(--forest);color:#fff}
+.btn.primary:hover{background:#12291f}
+.btn.secondary{background:var(--secondary);border-color:var(--secondary);color:#fff}
+.btn.danger{background:var(--crit);border-color:var(--crit);color:#fff}
+.btn.sm{padding:.28rem .55rem;font-size:.74rem;border-radius:6px}
+.btn-row{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+
+/* Tables */
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th,td{padding:.5rem .55rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--bg);font-size:.72rem;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+tr:last-child td{border-bottom:none}
+
+/* Employee Picker */
+.emp-picker{max-height:280px;overflow-y:auto;border:1px solid var(--line);border-radius:7px;padding:.4rem;margin-bottom:.5rem}
+.emp-row{display:flex;align-items:center;gap:.55rem;padding:.35rem .5rem;border-radius:6px;cursor:pointer;transition:background .12s;border-bottom:1px solid var(--bg)}
+.emp-row:hover{background:var(--bg)}
+.emp-row.checked{background:var(--sage)}
+.emp-row input[type=checkbox]{width:auto;margin:0}
+.emp-row .name{flex:1;font-size:.83rem;font-weight:600}
+.emp-row .meta{font-size:.72rem;color:var(--muted)}
+.tag-manual{background:var(--orange);color:#fff;font-size:.6rem;padding:.1rem .3rem;border-radius:4px;margin-left:.5rem}
+
+/* HIRA & JHA Inputs */
+.hira-input-table{width:100%;border-collapse:collapse;font-size:.78rem;margin-bottom:1rem;table-layout:fixed}
+.hira-input-table th,.hira-input-table td{border:1px solid var(--line2);padding:.35rem;vertical-align:top;transition:background .2s}
+.hira-input-table th{background:var(--forest);color:#fff;font-size:.7rem;text-align:center}
+.hira-input-table input,.hira-input-table textarea{width:100%;border:none;padding:.25rem;font-size:.78rem;background:transparent;border-radius:4px;resize:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;transition:background .2s}
+.hira-input-table input:focus,.hira-input-table textarea:focus{background:#fff;box-shadow:0 0 0 2px var(--secondary);white-space:normal;overflow:auto;cursor:text}
+.hira-input-table textarea{min-height:30px;height:30px;transition:height .15s}
+
+/* Colorful HIRA */
+.risk-input { text-align: center; font-weight: bold; font-size: 1rem !important; }
+.risk-input.score-1 { background-color: #DFF0E3 !important; color: #1e5c33; }
+.risk-input.score-2 { background-color: #EDF3C9 !important; color: #4d5c10; }
+.risk-input.score-3 { background-color: #FCF1D3 !important; color: #7a5a0a; }
+.risk-input.score-4 { background-color: #F8D9B0 !important; color: #7a3e0a; }
+.risk-input.score-5 { background-color: #FBE0DF !important; color: #8f2c29; }
+.risk-input.score-6 { background-color: #F8B4B4 !important; color: #8f2c29; }
+.risk-input.score-7 { background-color: #F08080 !important; color: #fff; }
+.risk-input.score-8 { background-color: #D9534F !important; color: #fff; }
+
+/* Template Cards */
+.template-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
+.template-card{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:var(--sh);transition:transform .2s;cursor:pointer}
+.template-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.1)}
+.template-card .content{padding:1rem}
+.template-card h4{margin:0 0 .5rem;color:var(--forest)}
+.template-card p{font-size:.75rem;color:var(--muted);margin:0 0 1rem}
+
+/* Document Output */
+.doc-out{background:#fff;border:1px solid var(--line2);border-radius:8px;padding:1.5rem;font-size:.8rem;margin-bottom:1rem;overflow-x:auto}
+.doc-out h2{text-align:center;font-size:1.1rem;margin-bottom:.2rem;color:var(--forest);text-transform:uppercase}
+.att-meta{display:grid;grid-template-columns:repeat(2,1fr);gap:.4rem .8rem;margin-bottom:1rem;font-size:.8rem}
+.att-table{width:100%;border-collapse:collapse;font-size:.78rem;margin-bottom:1rem}
+.att-table th,.att-table td{border:1px solid var(--line2);padding:.5rem}
+.att-table th{background:var(--bg);color:var(--forest);text-align:center}
+.sig-line{border-bottom:1px solid #999;height:1.5rem;min-width:80px}
+
+/* HIRA Print Doc */
+.hira-doc{width:100%;min-width:1000px;font-family:Arial,sans-serif;font-size:10pt;border:1px solid #000}
+.hira-header{width:100%;border-collapse:collapse;margin-bottom:0;border:1px solid #000}
+.hira-header th,.hira-header td{border:1px solid #000;padding:4px}
+.hira-table{width:100%;border-collapse:collapse;border:1px solid #000;margin-top:-1px}
+.hira-table th,.hira-table td{border:1px solid #000;padding:4px;vertical-align:top;font-size:9pt}
+.hira-table th{text-align:center;font-weight:bold}
+.bg-gray{background:#e0e0e0}.bg-green{background:#b2dfb2}.bg-orange{background:#f4b084}.bg-red{background:#ff7c80}.bg-yellow{background:#ffff00}.bg-lightgreen{background:#00b050}
+
+/* Print View Modal */
+.print-preview{background:#e0e0e0;padding:2rem;display:flex;justify-content:center;overflow-x:auto}
+.print-page{background:#fff;width:100%;max-width:1200px;padding:2rem;box-shadow:0 4px 12px rgba(0,0,0,.2);font-family:Arial,sans-serif}
+
+/* Toast & Modal */
+#toast-host{position:fixed;bottom:1rem;right:1rem;display:flex;flex-direction:column;gap:.4rem;z-index:2000;max-width:340px}
+.toast{background:var(--forest);color:#fff;padding:.55rem .8rem;border-radius:9px;box-shadow:0 4px 16px rgba(24,57,46,.25);font-size:.82rem;animation:slideIn .2s}
+.toast.ok{background:#2f6b47}.toast.crit{background:#a83f3c}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+.mb{position:fixed;inset:0;background:rgba(24,57,46,.45);display:flex;align-items:flex-start;justify-content:center;padding:4vh 1rem;z-index:1000;overflow-y:auto;animation:fadeIn .15s}
+.modal{background:var(--white);border-radius:12px;width:min(600px,100%);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 12px 32px rgba(24,57,46,.2);animation:modalIn .2s}
+@keyframes modalIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
+.mh{display:flex;align-items:center;padding:.8rem 1rem;border-bottom:1px solid var(--line)}
+.mh h3{margin:0;font-size:.95rem;flex:1}
+.mc{border:none;background:none;font-size:1.2rem;cursor:pointer;color:var(--muted);width:26px;height:26px;border-radius:5px}
+.mc:hover{background:var(--bg);color:var(--text)}
+.mb-body{padding:1rem;overflow-y:auto;flex:1}
+.mf{display:flex;gap:.5rem;justify-content:flex-end;padding:.75rem 1rem;border-top:1px solid var(--line)}
+
+/* Design Studio */
+.studio-layout{display:grid;grid-template-columns:240px 1fr;gap:1rem;min-height:80vh}
+.studio-sidebar{background:#fff;border:1px solid var(--line);border-radius:8px;padding:1rem;box-shadow:var(--sh);display:flex;flex-direction:column;gap:1rem}
+.studio-canvas-area{background:#e0e0e0;border-radius:8px;padding:2rem;display:flex;justify-content:center;align-items:flex-start;overflow:auto;min-height:80vh}
+.studio-canvas{background:#fff;width:100%;max-width:800px;aspect-ratio:1/1.414;box-shadow:0 4px 12px rgba(0,0,0,.2);position:relative;padding:20px;overflow:hidden;font-family:'Inter',sans-serif}
+.studio-element{position:absolute;cursor:move;border:1px dashed transparent;padding:4px;min-width:50px;min-height:20px}
+.studio-element:hover{border-color:#4F7CAC;background:rgba(79,124,172,0.05)}
+.studio-element.active{border-color:#4F7CAC;background:rgba(79,124,172,0.1);z-index:10}
+.studio-element.text-element{min-height:30px;resize:both;overflow:auto;outline:none}
+.studio-element.image-element img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.studio-element .resizer{position:absolute;bottom:0;right:0;width:10px;height:10px;background:#4F7CAC;cursor:se-resize;border-radius:50%}
+
+@media print {
+  body{background:#fff;font-size:9pt}
+  .topbar,.no-print,#toast-host,.studio-sidebar,.studio-toolbar{display:none!important}
+  .container{max-width:none;padding:0;margin:0}
+  .panel{box-shadow:none;border:none;padding:0;margin:0}
+  .doc-out{border:none;padding:0;font-size:9pt;overflow:visible}
+  .hira-doc{min-width:0;width:100%}
+  .page-break{page-break-after:always}
+  tr{page-break-inside:avoid}
+  @page{size:A3 landscape;margin:10mm}
+  .studio-canvas-area{background:none!important;padding:0!important;display:block!important}
+  .studio-canvas{box-shadow:none!important;border:none!important;padding:0!important;width:100%!important;max-width:none!important;aspect-ratio:auto!important;min-height:100vh}
+}
+</style></head><body><main class="container">  <div id="view-library" class="view" style="display:block">
+    <div class="panel no-print">
+      <div class="panel-title">Safety Forms Library (20 Forms)</div>
+      <p class="small">Click any form to open a fillable A4 checklist. You can add/remove rows and upload photos.</p>
+      <div class="template-grid" id="library-grid"></div>
+    </div>
+    <div id="library-output"></div>
+  </div>
+
+</main><div id="toast-host"></div><script>function h(tag, attrs={}, ...children){
+  const el = document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs||{})){
+    if(v==null||v===false) continue;
+    if(k==='class') el.className=v;
+    else if(k==='style'&&typeof v==='object') Object.assign(el.style,v);
+    else if(k.startsWith('on')&&typeof v==='function') el.addEventListener(k.slice(2).toLowerCase(),v);
+    else if(v===true) el.setAttribute(k,'');
+    else el.setAttribute(k,v);
+  }
+  for(const c of children.flat(Infinity)){
+    if(c==null||c===false) continue;
+    el.appendChild(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+function toast(msg,type=''){
+  const t=h('div',{class:'toast '+type},msg);
+  document.getElementById('toast-host').appendChild(t);
+  setTimeout(()=>t.remove(),3500);
+}
+function uid(prefix='DOC'){
+  const d=new Date();const pad=n=>String(n).padStart(2,'0');
+  return prefix+'-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+/* ============ Safety Forms Library (20 Forms) ============ */
+const SAFETY_FORMS = [
+  { id: 'ppe', code: '01', title: 'PPE', desc: 'Personal Protective Equipment checklist.', items: ['Hard Hat', 'Safety Glasses', 'Ear Plugs', 'Dust Mask', 'Safety Gloves', 'Safety Shoes', 'Reflective Vest', 'Harness'] },
+  { id: 'hse', code: '02', title: 'HSE', desc: 'Health, Safety & Environment general policy.', items: ['Safety Orientation done', 'Emergency Contacts posted', 'First Aid Kit available', 'Fire Extinguishers accessible'] },
+  { id: 'jsa', code: '03', title: 'JSA', desc: 'Job Safety Analysis.', items: ['Job Steps identified', 'Hazards listed', 'Controls verified'] },
+  { id: 'ra', code: '04', title: 'RA', desc: 'Risk Assessment (HIRA).', items: ['Hazard Identified', 'Risk Scored', 'Controls Applied'] },
+  { id: 'ptw', code: '05', title: 'PTW', desc: 'Permit to Work.', items: ['Hot Work Permit', 'Confined Space Permit', 'Working at Height Permit', 'Excavation Permit', 'Lifting Permit'] },
+  { id: 'loto', code: '06', title: 'LOTO', desc: 'Lock Out Tag Out.', items: ['Equipment isolated', 'Lock applied', 'Tag applied', 'Try-out test done'] },
+  { id: 'sop', code: '07', title: 'SOP', desc: 'Standard Operating Procedure.', items: ['Procedure reviewed', 'Tools ready', 'PPE checked'] },
+  { id: 'swms', code: '08', title: 'SWMS', desc: 'Safe Work Method Statement.', items: ['Work sequence defined', 'Risk controls listed', 'Supervisor signed'] },
+  { id: 'msds', code: '09', title: 'MSDS', desc: 'Material Safety Data Sheet.', items: ['Chemical name', 'Hazards identified', 'Spill kit ready', 'PPE specified'] },
+  { id: 'fmea', code: '10', title: 'FMEA', desc: 'Failure Mode and Effects Analysis.', items: ['Process step', 'Failure mode', 'Severity', 'Occurrence', 'Detection'] },
+  { id: 'cpr', code: '11', title: 'CPR', desc: 'Cardiopulmonary Resuscitation.', items: ['Scene safe', 'Check responsiveness', 'Call for help', 'Start CPR'] },
+  { id: 'frt', code: '12', title: 'FRT', desc: 'First Aid.', items: ['Bandages', 'Antiseptic', 'Scissors', 'Gloves'] },
+  { id: 'ehs', code: '13', title: 'EHS', desc: 'Environment, Health & Safety.', items: ['Waste segregation', 'Emissions controlled', 'Water discharge monitored'] },
+  { id: 'ert', code: '14', title: 'ERT', desc: 'Emergency Response Team.', items: ['Team roster updated', 'Communication radio', 'Emergency vehicle'] },
+  { id: 'hazop', code: '15', title: 'HAZOP', desc: 'Hazard and Operability Study.', items: ['Node identified', 'Deviation', 'Cause', 'Consequence'] },
+  { id: 'pid', code: '16', title: 'PID', desc: 'Process Identification.', items: ['P&ID updated', 'Valves tagged', 'Instruments listed'] },
+  { id: 'bbs', code: '17', title: 'BBS', desc: 'Behavior Based Safety.', items: ['Observation done', 'Feedback given', 'Corrective action'] },
+  { id: 'ndt', code: '18', title: 'NDT', desc: 'Non Destructive Testing.', items: ['Ultrasonic test', 'Radiography', 'Magnetic particle'] },
+  { id: 'rca', code: '19', title: 'RCA', desc: 'Root Cause Analysis.', items: ['5 Whys applied', 'Fishbone completed', 'Corrective action set'] },
+  { id: 'moc', code: '20', title: 'MOC', desc: 'Management of Change.', items: ['Change proposed', 'Risk assessed', 'Approved'] }
+];
+
+function renderLibrary(){
+  const grid = document.getElementById('library-grid');
+  grid.innerHTML = '';
+  
+  for(const f of SAFETY_FORMS){
+    grid.appendChild(h('div',{class:'template-card',onclick:()=>openSafetyForm(f.id)},
+      h('div',{style:{height:'60px',background:'var(--forest)',color:'white',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:'bold',fontSize:'1.2rem'}},f.code),
+      h('div',{class:'content'},
+        h('h4',{},f.title),
+        h('p',{},f.desc),
+        h('div',{class:'btn sm primary',style:{textAlign:'center'}},'Open Form')
+      )
+    ));
+  }
+}
+
+function openSafetyForm(id){
+  const form = SAFETY_FORMS.find(f=>f.id===id);
+  if(!form) return;
+  
+  const paper = h('div',{class:'print-page',style:{width:'100%',maxWidth:'800px',margin:'0 auto',padding:'40px',background:'#fff',boxShadow:'0 4px 12px rgba(0,0,0,.2)',fontFamily:'Arial, sans-serif'}});
+  
+  paper.appendChild(h('div',{style:{display:'flex',justifyContent:'space-between',marginBottom:'20px',borderBottom:'2px solid #333',paddingBottom:'10px'}},
+    h('div',{},h('b',{},'Form Code: '),form.code),
+    h('div',{},h('b',{},'Date: '),h('input',{type:'date',style:{border:'1px solid #ccc',padding:'2px'}}))
+  ));
+  
+  paper.appendChild(h('h2',{style:{textAlign:'center',background:'#18392e',color:'white',padding:'10px',margin:'0 0 20px 0'}},form.title + ' - ' + form.desc));
+
+  paper.appendChild(h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'15px',marginBottom:'20px'}},
+    h('div',{},h('b',{},'Project Name:'),h('br'),h('input',{type:'text',style:{width:'100%',border:'1px solid #ccc',padding:'5px'}})),
+    h('div',{},h('b',{},'Location/Area:'),h('br'),h('input',{type:'text',style:{width:'100%',border:'1px solid #ccc',padding:'5px'}})),
+    h('div',{},h('b',{},'Prepared By:'),h('br'),h('input',{type:'text',style:{width:'100%',border:'1px solid #ccc',padding:'5px'}})),
+    h('div',{},h('b',{},'Checked/Approved By:'),h('br'),h('input',{type:'text',style:{width:'100%',border:'1px solid #ccc',padding:'5px'}}))
+  ));
+
+  const table = h('table',{style:{width:'100%',borderCollapse:'collapse',marginBottom:'20px'}});
+  table.appendChild(h('thead',{},
+    h('tr',{style:{background:'#f0f0f0'}},
+      h('th',{style:{border:'1px solid #ccc',padding:'8px',width:'40px'}},'No.'),
+      h('th',{style:{border:'1px solid #ccc',padding:'8px'}},'Checklist Item / Description'),
+      h('th',{style:{border:'1px solid #ccc',padding:'8px',width:'60px'}},'Yes'),
+      h('th',{style:{border:'1px solid #ccc',padding:'8px',width:'60px'}},'No'),
+      h('th',{style:{border:'1px solid #ccc',padding:'8px',width:'140px'}},'Remarks / Upload'),
+      h('th',{style:{border:'1px solid #ccc',padding:'8px',width:'40px'}},'')
+    )
+  ));
+  
+  const tbody = h('tbody');
+  
+  function addRow(itemText=''){
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="border:1px solid #ccc;padding:8px;text-align:center" class="row-num"></td>
+      <td style="border:1px solid #ccc;padding:8px"><input type="text" value="${esc(itemText)}" style="width:100%;border:none;outline:none" placeholder="Enter checklist item..."></td>
+      <td style="border:1px solid #ccc;padding:8px;text-align:center"><input type="checkbox"></td>
+      <td style="border:1px solid #ccc;padding:8px;text-align:center"><input type="checkbox"></td>
+      <td style="border:1px solid #ccc;padding:8px">
+        <input type="text" placeholder="Remarks" style="width:100%;border:none;border-bottom:1px solid #eee;padding:2px;margin-bottom:4px">
+        <label style="display:inline-block;font-size:10px;color:#666;cursor:pointer">
+          <span class="upload-icon">📎</span> Upload Photo
+          <input type="file" accept="image/*" style="display:none" onchange="this.previousElementSibling.textContent='✓ Photo Attached'; this.previousElementSibling.style.color='green';">
+        </label>
+      </td>
+      <td style="border:1px solid #ccc;padding:8px;text-align:center">
+        <button class="btn sm danger" onclick="this.closest('tr').remove(); renumberLibRows()" style="padding:2px 6px;font-size:12px">×</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+    renumberLibRows();
+  }
+  
+  if(form.items && form.items.length > 0){
+    for(const item of form.items) addRow(item);
+  } else {
+    addRow();
+  }
+  
+  table.appendChild(tbody);
+  paper.appendChild(table);
+
+  paper.appendChild(h('div',{style:{marginBottom:'20px'}},
+    h('button',{class:'btn sm secondary',onclick:()=>addRow(),style:{padding:'5px 10px',fontSize:'12px'}},'+ Add New Checklist Item')
+  ));
+
+  paper.appendChild(h('div',{style:{marginTop:'20px'}},
+    h('b',{},'Notes / Findings:'),
+    h('textarea',{style:{width:'100%',border:'1px solid #ccc',height:'60px',padding:'5px',marginTop:'5px'}})
+  ));
+
+  paper.appendChild(h('div',{style:{display:'flex',justifyContent:'space-between',marginTop:'40px'}},
+    h('div',{style:{textAlign:'center'}},
+      h('div',{style:{borderTop:'1px solid #000',width:'200px',marginBottom:'5px'}}),
+      h('div',{},'Inspected By (Signature)')
+    ),
+    h('div',{style:{textAlign:'center'}},
+      h('div',{style:{borderTop:'1px solid #000',width:'200px',marginBottom:'5px'}}),
+      h('div',{},'Approved By (Signature)')
+    )
+  ));
+
+  const m = modal({ 
+    title: form.title + ' A4 Form', 
+    body: h('div',{style:{background:'#e0e0e0',padding:'20px',overflowX:'auto'}}, paper), 
+    size: 'wide', 
+    footer: [
+      h('button',{class:'btn',onclick:()=>m.close()},'Close'),
+      h('button',{class:'btn secondary',onclick:()=>toast('Form saved as draft.','ok')},'Save Draft'),
+      h('button',{class:'btn primary',onclick:()=>window.print()},'Download / Print PDF')
+    ]
+  });
+}
+
+function renumberLibRows(){
+  const rows = document.querySelectorAll('.print-page tbody tr');
+  rows.forEach((tr, i) => {
+    const numCell = tr.querySelector('.row-num');
+    if(numCell) numCell.textContent = i + 1;
+  });
+}
+
+function modal({title,body,footer,size=''}){
+  const backdrop=document.createElement('div');
+  backdrop.style.cssText='position:fixed;inset:0;background:rgba(24,57,46,.45);display:flex;align-items:flex-start;justify-content:center;padding:4vh 1rem;z-index:1000;overflow-y:auto';
+  const box=document.createElement('div');
+  box.style.cssText=`background:var(--white);border-radius:12px;width:min(${size==='wide'?'1100px':'600px'},100%);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 12px 32px rgba(24,57,46,.2)`;
+  box.innerHTML=`<div style="display:flex;align-items:center;padding:.8rem 1rem;border-bottom:1px solid var(--line)"><h3 style="margin:0;font-size:.95rem;flex:1">${esc(title)}</h3><button style="border:none;background:none;font-size:1.2rem;cursor:pointer;color:var(--muted)" class="mc">×</button></div><div style="padding:1rem;overflow-y:auto;flex:1" class="mb-body"></div>`;
+  box.querySelector('.mb-body').appendChild(body);
+  if(footer){
+    const footEl=document.createElement('div');
+    footEl.style.cssText='display:flex;gap:.5rem;justify-content:flex-end;padding:.75rem 1rem;border-top:1px solid var(--line)';
+    footer.forEach(b=>footEl.appendChild(b));
+    box.appendChild(footEl);
+  }
+  backdrop.appendChild(box);
+  box.querySelector('.mc').onclick=()=>backdrop.remove();
+  backdrop.onclick=e=>{if(e.target===backdrop)backdrop.remove();};
+  document.body.appendChild(backdrop);
+  return {close:()=>backdrop.remove()};
+}
+
+renderLibrary();</script></body></html>
