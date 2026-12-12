@@ -442,7 +442,7 @@ const DEMO = {
 
 const NAV = [
   { g: 'Workspace', items: [{ id: 'dashboard', l: 'Dashboard' }, { id: 'companies', l: 'Company Management' }, { id: 'projects', l: 'Project Management' }, { id: 'calendar', l: 'Calendar & Tasks' }, { id: 'import', l: 'Import Center' }, { id: 'activity', l: 'Activity History' }] },
-  { g: 'Safety Management', items: [{ id: 'safety-kpi', l: 'Safety KPI Dashboard' }, { id: 'manhours', l: 'Man-hours Monitoring' }, { id: 'incidents', l: 'Incident & Accident Records' }, { id: 'inspections', l: 'Safety Inspections' }, { id: 'corrective', l: 'Corrective Action Monitoring' }, { id: 'toolbox', l: 'Toolbox Meetings' }, { id: 'training', l: 'Safety Training' }, { id: 'permits', l: 'Permit Monitoring' }, { id: 'ppe', l: 'PPE Monitoring' }] },
+  { g: 'Safety Management', items: [{ id: 'safety-kpi', l: 'Safety KPI Dashboard' }, { id: 'safety-forms', l: 'Safety Forms Library' }, { id: 'manhours', l: 'Man-hours Monitoring' }, { id: 'incidents', l: 'Incident & Accident Records' }, { id: 'inspections', l: 'Safety Inspections' }, { id: 'corrective', l: 'Corrective Action Monitoring' }, { id: 'toolbox', l: 'Toolbox Meetings' }, { id: 'training', l: 'Safety Training' }, { id: 'permits', l: 'Permit Monitoring' }, { id: 'ppe', l: 'PPE Monitoring' }] },
   { g: 'Safety Engineering', items: [{ id: 'hirac', l: 'HIRAC / HIRA' }, { id: 'jha', l: 'Job Hazard Analysis' }, { id: 'risk-matrix', l: 'Risk Matrix' }] },
   { g: 'Investigation Studio', items: [{ id: 'investigations', l: 'Incident Investigation' }] },
   { g: 'Human Resources', items: [{ id: 'employees', l: 'Employee Records' }, { id: 'attendance', l: 'Attendance & DTR' }, { id: 'leave', l: 'Leave Management' }] },
@@ -1807,6 +1807,7 @@ function renderShell() {
   else if (route === 'import') mod = importMod;
   else if (route === 'activity') mod = activityMod;
   else if (route === 'calendar') mod = calendarMod;
+  else if (route === 'safety-forms') mod = safetyFormsLibrary;
   else if (route === 'projects') mod = v16Projects;
   else if (route === 'inspections') mod = v19Inspection;
   else if (route === 'report-builder') mod = v19Wrap(reportBuilderMod,'reports');
@@ -2803,6 +2804,26 @@ const v20Defs=[
 ];
 const v20Map={ppe:'ppe',hse:'inspections',jsa:'jha',ra:'hirac',ptw:'permits',loto:'permits',sop:'jha',swms:'jha',msds:'inspections',fmea:'hirac',cpr:'training',frt:'inspections',ehs:'inspections',ert:'training',hazop:'hirac',pid:'hirac',bbs:'inspections',ndt:'inspections',rca:'investigations',moc:'hirac'};
 for(const f of v20SourceCatalog)v20Defs.push([v20Map[f.id]||'inspections',f.title+' — '+f.desc,['Reference','Prepared by'],['Check / Review item','Result','Remarks'],f.items]);
+const safetyFormsLibrary={async render(root){
+  const records=await DB.all('contextForms');
+  const search=h('input',{type:'search',placeholder:'Search safety forms or descriptions', 'aria-label':'Search safety forms'});
+  const grid=h('div',{class:'v20grid'}), saved=h('div');
+  const defs=v20SourceCatalog.map(f=>({form:f,def:v20Defs.find(d=>d[1]===f.title+' — '+f.desc)}));
+  function draw(){
+    const q=search.value.trim().toLowerCase();
+    const matches=defs.filter(({form,def})=>[form.code,form.title,form.desc,def[0],...form.items].join(' ').toLowerCase().includes(q));
+    grid.replaceChildren(...matches.map(({form,def})=>h('div',{class:'v20tile'},
+      h('b',{},form.code+' · '+form.title),h('span',{},form.desc),
+      h('small',{},'Available in: '+(NAV_LABEL[def[0]]||def[0])),
+      h('div',{class:'btn-row'},h('button',{class:'btn sm',onclick:()=>v20Preview(def,null)},'Preview blank'),h('button',{class:'btn sm primary',onclick:()=>v20Doc(def)},'Use form'),h('button',{class:'btn sm',onclick:()=>{location.hash='#/'+def[0];}},'Open module')))));
+    if(!matches.length)grid.append(h('p',{},'No matching safety forms.'));
+  }
+  search.addEventListener('input',draw);draw();
+  const matchingRecords=records.filter(r=>defs.some(({def})=>def[1]===r.title));
+  if(!matchingRecords.length)saved.append(h('p',{class:'small'},'No saved Safety Forms Library records.'));
+  for(const r of matchingRecords){const def=defs.find(x=>x.def[1]===r.title).def;saved.append(h('div',{class:'v20tile'},h('b',{},r.title),h('small',{},'Date: '+(r.meta?.Date||'Not specified')),h('div',{class:'btn-row'},h('button',{class:'btn sm',onclick:()=>v20Doc(def,r)},'Reopen'),h('button',{class:'btn sm',onclick:()=>v20Preview(def,r)},'Preview'))));}
+  root.replaceChildren(h('h1',{},'Safety Forms Library'),h('p',{},'Browse the 20 existing safety starter forms. These are checklists, not substitutes for approved procedures or specialist assessments. Forms and saved records are shared with their relevant modules.'),search,grid,h('details',{class:'card'},h('summary',{},'Saved safety form records ('+matchingRecords.length+')'),saved));
+}};
 const v20Hint=(label)=>{const x=label.toLowerCase();return /employee no|employee id/.test(x)?'e.g., EMP-001':/designation|position/.test(x)?'e.g., Welder':/name|assigned|responsible|facilitator|trainer|officer|prepared|approved|reviewed|owner/.test(x)?'e.g., Juan dela Cruz':/project/.test(x)?'e.g., LRT Extension Project':/hazard/.test(x)?'e.g., Falling objects':/control/.test(x)?'e.g., Install barricades and inspect before use':/topic/.test(x)?'e.g., Working at Height':/venue|location/.test(x)?'e.g., Site meeting room':/date/.test(x)?'YYYY-MM-DD':/year/.test(x)?'e.g., 2027':/company/.test(x)?'e.g., ABC Construction Inc.':/document|certificate|reference/.test(x)?'e.g., ESH-001':/status/.test(x)?'e.g., Planned / Completed':/activity|job step|task/.test(x)?'e.g., Inspect equipment before operation':'e.g., Enter '+label.toLowerCase()};
 function v20Input(label,value=''){return h(/discussion|agenda|decisions|objectives|remarks|controls/i.test(label)?'textarea':'input',{type:/date/i.test(label)?'date':/time/i.test(label)?'time':'text',placeholder:v20Hint(label),value, 'aria-label':label},...(/discussion|agenda|decisions|objectives|remarks|controls/i.test(label)?[value]:[]));}
 
