@@ -687,10 +687,10 @@ const kpiMod = {
       const verified = mh.filter(m => m.verified).reduce((a, m) => a + Number(m.hours || 0), 0);
       const est = mh.filter(m => !m.verified).reduce((a, m) => a + Number(m.hours || 0), 0);
       const lti = inc.filter(i => i.type === 'Lost Time Injury').length;
-      const rec = inc.filter(i => i.type === 'Lost Time Injury' || i.type === 'Medical Treatment').length;
+      const rec = inc.filter(i => i.recordable === true).length;
       const lost = inc.reduce((a, i) => a + Number(i.daysLost || 0), 0);
       const ltifr = safeDiv(lti * 1000000, verified);
-      const trir = safeDiv(rec * 200000, verified);
+      const trir = inc.some(i => typeof i.recordable !== 'boolean') ? null : safeDiv(rec * 200000, verified);
       const dartCount = inc.filter(i => i.dart === true).length;
       const dart = inc.some(i => typeof i.dart !== 'boolean') ? null : safeDiv(dartCount * 200000, verified);
       const sev = safeDiv(lost * 1000000, verified);
@@ -702,7 +702,7 @@ const kpiMod = {
       const detail = h('div', { class: 'grid c2', style: { marginTop: '1rem' } });
       for (const [title, formula, steps] of [
         ['LTIFR', 'LTIFR = (LTI × 1,000,000) / man-hours', `LTI = ${lti}\nVerified man-hours = ${verified}\nLTIFR = (${lti} × 1,000,000) / ${verified} = ${fmt(ltifr)}`],
-        ['TRIR', 'TRIR = (Recordable × 200,000) / man-hours', `Recordable = ${rec}\nTRIR = (${rec} × 200,000) / ${verified} = ${fmt(trir)}`],
+        ['TRIR', 'TRIR = (Recordable × 200,000) / man-hours', `Explicitly marked recordable = ${rec}\nUnclassified incidents = ${inc.filter(i=>typeof i.recordable !== 'boolean').length}\nVerified man-hours = ${verified}\nTRIR = ${fmt(trir)} (unavailable if classifications are missing)`],
         ['DART', 'DART = (DART cases × 200,000) / man-hours', `DART cases = ${dartCount}\nDART = (${dartCount} × 200,000) / ${verified} = ${fmt(dart)}`],
         ['Severity Rate', 'Severity = (Lost workdays × 1,000,000) / man-hours', `Lost workdays = ${lost}\nSeverity = (${lost} × 1,000,000) / ${verified} = ${fmt(sev, 2)}`],
       ]) detail.appendChild(h('div', { class: 'card' }, h('div', { class: 'card-title' }, title), h('div', { class: 'formula' }, formula), h('div', { class: 'calc-steps', style: { marginTop: '.6rem' } }, steps)));
@@ -1349,7 +1349,7 @@ const reportBuilderMod = {
       const reportData = {
         type: typeSel.value, generated: new Date().toLocaleString(),
         project: projSel.options[projSel.selectedIndex].text,
-        companies: companies.length, projects: projects.length, employees: employees.length,
+        companies: pid ? new Set(projects.filter(p=>p.id===pid&&p.companyId).map(p=>p.companyId)).size : companies.length, projects: filtered(projects.map(p=>({...p,projectId:p.id}))).length, employees: filtered(employees).length,
         verified, incidents: incs.length, lti,
         inspections: filtered(inspections).length, trainings: filtered(trainings).length,
         correctives: filtered(correctives).length, incs,
@@ -1360,13 +1360,13 @@ const reportBuilderMod = {
       card.appendChild(h('h2', {}, reportData.type));
       card.appendChild(h('p', { class: 'small' }, 'Generated: ' + reportData.generated));
       card.appendChild(h('p', { class: 'small' }, 'Project filter: ' + reportData.project));
-      const ul = h('ul');
-      ['Companies: ' + companies.length, 'Projects: ' + projects.length, 'Employees: ' + employees.length, 'Verified man-hours: ' + verified.toLocaleString(), 'Incidents: ' + incs.length + ' (LTI: ' + lti + ')', 'Inspections: ' + reportData.inspections, 'Trainings: ' + reportData.trainings, 'Corrective actions: ' + reportData.correctives].forEach(x => ul.appendChild(h('li', {}, x)));
-      card.appendChild(ul);
+      const summary = h('div', {class:'grid kpi'});
+      for(const [label,value] of [['Companies',reportData.companies],['Projects',reportData.projects],['Employees',reportData.employees],['Verified man-hours',verified.toLocaleString()],['Incidents',incs.length],['Lost Time Injuries',lti],['Inspections',reportData.inspections],['Training activities',reportData.trainings],['Corrective actions',reportData.correctives]]) summary.append(h('div',{class:'kpi-c'},h('div',{class:'kpi-l'},label),h('div',{class:'kpi-v'},value)));
+      card.appendChild(summary);
       const tbl = h('table', { class: 'data' });
       tbl.appendChild(h('thead', {}, h('tr', {}, ['Date', 'Type', 'Severity', 'Description', 'Days lost', 'Status'].map(x => h('th', {}, x)))));
       const tb = h('tbody');
-      for (const i of incs) tb.appendChild(h('tr', {}, h('td', {}, i.date || ''), h('td', {}, i.type || ''), h('td', {}, i.severity || ''), h('td', {}, (i.description || '').slice(0, 80)), h('td', {}, i.daysLost || 0), h('td', {}, i.status || '')));
+      for (const i of incs) tb.appendChild(h('tr', {}, h('td', {}, i.date || ''), h('td', {}, i.type || ''), h('td', {}, i.severity || ''), h('td', {}, i.description || ''), h('td', {}, i.daysLost ?? 'Not recorded'), h('td', {}, i.status || '')));
       tbl.appendChild(tb); card.appendChild(h('div', { class: 'table-wrap' }, tbl));
       // Export buttons
       const btnRow = h('div', { class: 'btn-row', style: { marginTop: '.75rem' } });
