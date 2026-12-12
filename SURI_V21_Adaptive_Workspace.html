@@ -1254,7 +1254,8 @@ const calendarMod = {
   title: 'Calendar & Tasks',
   async render(root) {
     root.innerHTML = '';
-    root.appendChild(h('div', { class: 'ph' }, h('div', {}, h('h1', {}, 'Calendar & Tasks'), h('div', { class: 'ps' }, 'Monthly calendar + Kanban board.'))));
+    root.appendChild(h('div', { class: 'ph' }, h('div', {}, h('h1', {}, 'Calendar & Tasks'), h('div', { class: 'ps' }, 'Local task board and monthly calendar. Google synchronization is not configured.'))));
+    root.appendChild(h('button', {class:'btn', title:'Export dated tasks as an iCalendar file', onclick:async()=>{try{v21ExportTasks(await DB.all('tasks'));}catch(e){toast('Export failed: '+e.message,'crit');}}}, 'Export calendar (.ics)'));
     let viewMonth = new Date(); viewMonth.setDate(1);
     const host = h('div'); root.appendChild(host);
     async function draw() {
@@ -1287,27 +1288,36 @@ const calendarMod = {
       calCard.appendChild(cal);
       host.appendChild(calCard);
       // Kanban
-      const kb = h('div', { class: 'grid c3' });
-      for (const status of ['Todo', 'In Progress', 'Done']) {
+      const kb = h('div', { style: {display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:'12px'} });
+      const statuses = [...new Set(['Backlog','To Do','In Progress','For Review','Completed','On Hold',...tasks.map(t=>v21TaskStatus(t.status))])];
+      for (const status of statuses) {
         const col = h('div', { class: 'v4drop', ondragover: e => { e.preventDefault(); col.classList.add('over'); }, ondragleave: () => col.classList.remove('over'), ondrop: async e => { e.preventDefault(); col.classList.remove('over'); const id = e.dataTransfer.getData('text/plain'); const t = await DB.get('tasks', id); if (t) { t.status = status; await DB.put('tasks', t); draw(); } } },
           h('div', { class: 'card-title' }, h('span', {}, status), h('div', { class: 'spacer' }), h('button', { class: 'btn sm', onclick: () => addTask(null, status) }, '+')),
-          tasks.filter(t => (t.status || 'Todo') === status).map(t => h('div', { class: 'v4task', draggable: 'true', ondragstart: e => { e.dataTransfer.setData('text/plain', t.id); e.currentTarget.classList.add('dragging'); }, ondragend: e => e.currentTarget.classList.remove('dragging'), onclick: async () => {
+          tasks.filter(t => v21TaskStatus(t.status) === status).map(t => h('div', { class: 'v4task', draggable: 'true', ondragstart: e => { e.dataTransfer.setData('text/plain', t.id); e.currentTarget.classList.add('dragging'); }, ondragend: e => e.currentTarget.classList.remove('dragging'), onclick: async () => {
             v16Task(t,draw);
           }},
             h('div', { style: { fontWeight: 600 } }, t.title),
-            t.dueDate ? h('div', { class: 'small' }, 'Due: ' + t.dueDate) : null,
+            t.dueDate ? h('div', { class: 'small', style: {color: !['Completed'].includes(v21TaskStatus(t.status)) && t.dueDate < v16Date() ? 'var(--crit)' : ''} }, 'Due: ' + t.dueDate + (!['Completed'].includes(v21TaskStatus(t.status)) && t.dueDate < v16Date() ? ' · Overdue' : '')) : null,
             t.priority ? badge(t.priority, t.priority === 'High' ? 'crit' : t.priority === 'Medium' ? 'warn' : 'ok') : null
           )));
         kb.appendChild(h('div', { class: 'card' }, col));
       }
       host.appendChild(kb); await v16History(host,tasks,draw);
     }
-    async function addTask(dueDate, status = 'Todo') {
+    async function addTask(dueDate, status = 'To Do') {
       v16Task({id:uid(),title:'',dueDate:dueDate||'',status,priority:'Medium'},draw);
     }
     draw();
   }
 };
+
+function v21TaskStatus(status){const s=String(status||'').trim();return ({'':'To Do','Todo':'To Do','To do':'To Do','Done':'Completed','Complete':'Completed','In progress':'In Progress','For review':'For Review','On hold':'On Hold'})[s]||s;}
+function v21ExportTasks(tasks){
+  const esc=x=>String(x??'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SURI//Calendar Export//EN','CALSCALE:GREGORIAN'];
+  for(const t of tasks){if(!/^\d{4}-\d{2}-\d{2}$/.test(t.dueDate||''))continue;const date=new Date(t.dueDate+'T00:00:00');if(isNaN(date)||v16Date(date)!==t.dueDate)continue;const next=new Date(date);next.setDate(next.getDate()+1);lines.push('BEGIN:VEVENT','UID:'+esc(t.id)+'@suri.local','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z'),'DTSTART;VALUE=DATE:'+t.dueDate.replace(/-/g,''),'DTEND;VALUE=DATE:'+v16Date(next).replace(/-/g,''),'SUMMARY:'+esc(t.title||'Untitled task'),'END:VEVENT');}
+  lines.push('END:VCALENDAR');v20Download(new Blob([lines.join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'}),'suri-tasks.ics');
+}
 
 /* ---------- Report Builder (with DOCX/PPTX/XLSX/PDF export) ---------- */
 const reportBuilderMod = {
@@ -1809,6 +1819,7 @@ function renderShell() {
   else if (route === 'calendar') mod = calendarMod;
   else if (route === 'safety-forms') mod = safetyFormsLibrary;
   else if (route === 'projects') mod = v16Projects;
+  else if (route === 'companies') mod = {async render(root){await makeCRUD(CRUD_MODULES.companies).render(root);root.prepend(h('div',{class:'card'},h('h2',{},'Company tasks'),h('p',{class:'small'},'Open the shared task board and calendar; tasks are not duplicated.'),h('button',{class:'btn',onclick:()=>{location.hash='#/calendar';}},'Open Calendar & Tasks')));}};
   else if (route === 'inspections') mod = v19Inspection;
   else if (route === 'report-builder') mod = v19Wrap(reportBuilderMod,'reports');
   else if (route === 'documents') mod = documentsMod;
@@ -1863,7 +1874,7 @@ function v16Date(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+
 const v16Put=DB.put.bind(DB),v16Del=DB.del.bind(DB);
 DB.put=async function(store,obj){const old=store==='tasks'&&obj.id?await DB.get(store,obj.id):null;const result=await v16Put(store,obj);if(store==='tasks')await v16Put('auditLog',{id:uid(),at:new Date().toISOString(),entity:'tasks',action:old?'Updated':'Created',detail:`${obj.title} | ${old?.status||'New'} → ${obj.status} | Due ${obj.dueDate||'—'}`});return result;};
 DB.del=async function(store,id){const old=store==='tasks'?await DB.get(store,id):null;const result=await v16Del(store,id);if(old)await v16Put('auditLog',{id:uid(),at:new Date().toISOString(),entity:'tasks',action:'Deleted',detail:old.title});return result;};
-function v16Task(t,refresh){const d={...t};const body=h('div',{class:'form-grid'});for(const [k,l,opts] of [['title','Task title'],['dueDate','Due date'],['status','Status',['Todo','In Progress','Done']],['priority','Priority',['Low','Medium','High']],['notes','Notes']]){const e=opts?h('select',{},opts.map(x=>h('option',{value:x},x))):h('input',{type:k==='dueDate'?'date':'text'});e.value=d[k]||'';e.oninput=()=>d[k]=e.value;body.append(h('label',{},l,e));}const m=modal({title:'Task details',body,footer:[h('button',{class:'btn danger',onclick:async()=>{if(await confirmDlg('Delete this task?')){await DB.del('tasks',d.id);m.close();refresh();}}},'Delete'),h('button',{class:'btn primary',onclick:async()=>{if(!d.title.trim())return toast('Enter task title','crit');await DB.put('tasks',d);m.close();refresh();}},'Save')]});}
+function v16Task(t,refresh){const d={...t};const body=h('div',{class:'form-grid'});for(const [k,l,opts] of [['title','Task title'],['dueDate','Due date'],['status','Status',[...new Set(['Backlog','To Do','In Progress','For Review','Completed','On Hold',...(d.status?[d.status]:[])])]],['priority','Priority',['Low','Medium','High']],['notes','Notes']]){const e=opts?h('select',{},opts.map(x=>h('option',{value:x},x))):h('input',{type:k==='dueDate'?'date':'text'});e.value=d[k]||'';e.oninput=()=>d[k]=e.value;body.append(h('label',{},l,e));}const m=modal({title:'Task details',body,footer:[h('button',{class:'btn danger',onclick:async()=>{if(await confirmDlg('Delete this task?')){await DB.del('tasks',d.id);m.close();refresh();}}},'Delete'),h('button',{class:'btn primary',onclick:async()=>{if(!d.title.trim())return toast('Enter task title','crit');await DB.put('tasks',d);m.close();refresh();}},'Save')]});}
 async function v16History(host,tasks,refresh){const logs=(await DB.all('auditLog')).filter(x=>x.entity==='tasks').sort((a,b)=>b.at.localeCompare(a.at));const list=h('div',{class:'card'},h('h3',{},'Task list & history'));for(const t of tasks)list.append(h('div',{class:'v16line'},h('span',{},t.title),h('span',{class:'small'},t.dueDate||'No deadline'),h('span',{class:'v16status'},t.status||'Todo'),h('button',{class:'btn sm',onclick:()=>v16Task(t,refresh)},'Edit')));list.append(h('details',{class:'v16drawer'},h('summary',{},`Activity history (${logs.length})`),logs.map(x=>h('div',{class:'v16line'},h('span',{class:'small'},new Date(x.at).toLocaleString()),h('span',{},x.action+' · '+x.detail)))));host.append(list);}
 function v16Preview(d){const body=h('div',{},h('h2',{},d.title||d.label||d.filename||'Document'),h('p',{},'Status: '+(d.status||'Draft / not specified')));if(d.meta)for(const [k,v] of Object.entries(d.meta))body.append(h('p',{},k+': '+v));if(d.cols&&d.rows)body.append(h('div',{class:'table-wrap'},h('table',{class:'data'},h('thead',{},h('tr',{},d.cols.map(c=>h('th',{},c)))),h('tbody',{},d.rows.map(r=>h('tr',{},r.map(v=>h('td',{},String(v??'')))))))));if(d.notes||d.summary)body.append(h('p',{},d.notes||d.summary));if(d.dataUrl){if(/^data:image\/(png|jpeg|webp|gif);/i.test(d.dataUrl))body.append(h('img',{src:d.dataUrl,style:{maxWidth:'100%'}}));else if(/^data:application\/pdf;/i.test(d.dataUrl))body.append(h('iframe',{src:d.dataUrl,title:'PDF preview',style:{width:'100%',height:'60vh'}}));else body.append(h('p',{},'Inline preview unavailable for this file format.'));body.append(h('a',{href:d.dataUrl,download:d.filename},'Download original'));}modal({title:'Document preview',body,size:'wide'});}
 const v16Projects={async render(root){await makeCRUD(CRUD_MODULES.projects).render(root);const projects=await DB.all('projects'),docs=[...await DB.all('reports'),...await DB.all('documents')];const panel=h('div',{class:'card'},h('h2',{},'Project documents & status'));const sel=h('select',{},h('option',{value:''},'Select project'),projects.map(p=>h('option',{value:p.id},p.name)));const out=h('div');const draw=()=>{out.replaceChildren();const p=projects.find(x=>x.id===sel.value);if(!p)return;out.append(h('p',{},'Project status: '+(p.status||'Not specified')));const linked=docs.filter(d=>d.projectId===p.id||d.meta?.['Project ID']===(p.projectCode||p.id));if(!linked.length)out.append(h('p',{},'No linked documents.'));for(const d of linked)out.append(h('div',{class:'v16line'},h('span',{},d.title||d.label||d.filename),h('span',{class:'v16status'},d.status||'Draft / not specified'),h('button',{class:'btn sm',onclick:()=>v16Preview(d)},'Preview')));};sel.onchange=draw;const unlinked=h('select',{},h('option',{value:''},'Select unlinked document'),docs.filter(d=>!d.projectId).map(d=>h('option',{value:d.id},d.title||d.label||d.filename)));panel.append(sel,out,unlinked,h('button',{class:'btn',onclick:async()=>{const d=docs.find(x=>x.id===unlinked.value);if(!d||!sel.value)return toast('Select project and document','crit');d.projectId=sel.value;await DB.put(d.dataUrl?'documents':'reports',d);draw();toast('Linked','ok');}},'Link document'));root.append(panel);}};
@@ -2862,6 +2873,35 @@ function v20Download(blob,name){const a=h('a',{href:URL.createObjectURL(blob),do
 async function v20Context(root,route){if(route==='employees'){await v20Employees(root);return;}const defs=v20Defs.filter(d=>d[0]===route||['documents','s12-studio'].includes(route));if(!defs.length)return;const card=h('section',{class:'card'},h('h2',{},'Forms, templates & guidelines'),h('p',{},'Choose a form, preview the blank document or fill in a record. Examples are hints only.'));const grid=h('div',{class:'v20grid'});for(const d of defs)grid.append(h('div',{class:'v20tile'},h('b',{},d[1]),h('small',{},'Controlled form · '+d[0]),h('div',{class:'btn-row'},h('button',{class:'btn sm',onclick:()=>v20Preview(d,null)},'Preview'),h('button',{class:'btn sm primary',onclick:()=>v20Doc(d)},'Use form'))));card.append(grid);const guide=h('details',{},h('summary',{},'Completion guidelines'),h('p',{},route==='hirac'?'Identify hazards, assess initial consequence × likelihood using your approved matrix, select controls by hierarchy, reassess residual risk and obtain approval.':route==='jha'?'Break the job into steps, identify hazards for each step, assign controls and brief the crew before work.':route==='meetings'?'Record actual attendees, decisions, action owners and due dates; confirm minutes with participants.':'Complete actual information, verify supporting evidence, review and approve before issuing.'));card.append(guide);const records=await DB.all('contextForms');for(const r of records.filter(r=>defs.some(d=>d[1]===r.title)))card.append(h('div',{class:'v20tile'},h('b',{},r.title+' · '+(r.meta.Date||'Draft')),h('button',{class:'btn sm',onclick:()=>v20Doc(defs.find(d=>d[1]===r.title),r)},'Reopen')));root.prepend(card);}
 async function v20Employees(root){const card=h('section',{class:'card'},h('h2',{},'Employee 201 files & certificates'));const employees=await DB.all('employees');const sel=h('select',{},h('option',{value:''},'Select employee'),...employees.map(e=>h('option',{value:e.id},[e.firstName,e.lastName].filter(Boolean).join(' ')||e.name||e.id)));const folder=h('select',{},...['Employment documents','TESDA NC II / NC III','Skills and trade certificates','Safety training','Medical records','Site orientation','Operator qualifications','Other'].map(x=>h('option',{},x)));const files=h('input',{type:'file',multiple:true});const dir=h('input',{type:'file',multiple:true,webkitdirectory:true});const link=v20Input('Document link');const expiry=v20Input('Expiry date');const list=h('div');async function draw(){list.replaceChildren();for(const r of (await DB.all('employeeFiles')).filter(r=>r.employeeId===sel.value)){list.append(h('div',{class:'v20tile'},h('b',{},r.folder+' / '+r.name),h('small',{},r.expiry?'Expiry: '+r.expiry:'Expiry not specified'),h('button',{class:'btn sm',onclick:()=>{if(r.data){fetch(r.data).then(x=>x.blob()).then(b=>v20Download(b,r.name.split('/').pop()));}else if(/^https?:\/\//i.test(r.link))window.open(r.link,'_blank','noopener');}},'Open / Download')));}}sel.onchange=draw;card.append(sel,folder,h('label',{},'Upload files',files),h('label',{},'Upload folder',dir),h('label',{},'External URL',link),h('label',{},'Expiry date (if applicable)',expiry),h('button',{class:'btn primary',onclick:async()=>{if(!sel.value)return toast('Select employee');for(const f of [...files.files,...dir.files]){const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(f);});await DB.put('employeeFiles',{id:uid(),employeeId:sel.value,folder:folder.value,name:f.webkitRelativePath||f.name,data,expiry:expiry.value});}if(/^https?:\/\//i.test(link.value))await DB.put('employeeFiles',{id:uid(),employeeId:sel.value,folder:folder.value,name:link.value,link:link.value,expiry:expiry.value});files.value='';dir.value='';link.value='';await draw();toast('Documents saved locally');}},'Attach to employee'),list);root.prepend(card);}
 const v20Style=document.createElement('style');v20Style.textContent='.v20grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.v20tile{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:8px;margin:5px 0}.v20table input,.v20table textarea{min-width:120px;width:100%}.v20table td{padding:4px}.v20tile small{display:block}';document.head.append(v20Style);
+// Contextual forms share this renderer; specialized MOM and inspection documents retain their own layouts.
+const v21PreviousPreview=v20Preview;
+v20Preview=function(def,record){
+  if(def[0]==='meetings')return v21PreviousPreview(def,record);
+  const [,title,fields,cols]=def;
+  const mode=h('select',{'aria-label':'Document mode'},...['Blank','Completed','Hybrid'].map(v=>h('option',{value:v},v)));
+  mode.value=record?'Completed':'Blank';
+  const count=h('input',{type:'number',min:'0',max:'50',value:'5','aria-label':'Number of blank rows',style:{width:'75px'}});
+  const paper=h('select',{'aria-label':'Paper size'},h('option',{value:'A4'},'A4'),h('option',{value:'A3'},'A3'));
+  const orientation=h('select',{'aria-label':'Page orientation'},h('option',{value:'portrait'},'Portrait'),h('option',{value:'landscape'},'Landscape'));
+  orientation.value=cols.length>6?'landscape':'portrait';
+  const frame=h('iframe',{title:'Document preview',style:{width:'100%',height:'60vh',background:'white',border:'1px solid #ccc'}});
+  const options=h('div',{class:'form-grid'},h('label',{},'Mode',mode),h('label',{},'Blank rows (0–50)',count),h('label',{},'Paper',paper),h('label',{},'Orientation',orientation));
+  const body=h('div',{},options,h('p',{class:'small'},'Blank rows are for printing only and are not saved as records.'),frame);
+  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let html='';
+  function draw(){
+    const n=Math.min(50,Math.max(0,Math.floor(Number(count.value)||0)));
+    const actual=mode.value==='Blank'?[]:(record?.rows||[]);
+    const rows=actual.map(row=>cols.map((_,i)=>row[i]??''));
+    if(mode.value!=='Completed')for(let i=0;i<n;i++)rows.push(cols.map(()=>''));
+    const meta=mode.value==='Blank'?{}:(record?.meta||{});
+    html=`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:${paper.value} ${orientation.value};margin:12mm}body{font:12px Arial;color:#18392e;margin:0}h1{text-align:center;font-size:20px}.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}table{border-collapse:collapse;width:100%;margin:12px 0}thead{display:table-header-group}td,th{border:1px solid #82958a;padding:8px;white-space:pre-wrap}td{height:26px}th{background:#e5eee4}tr{break-inside:avoid}p{white-space:pre-wrap}</style></head><body><h1>${esc(title)}</h1><div class="meta">${['Company','Project','Document number','Revision','Date',...fields].map(k=>`<p><b>${esc(k)}:</b> ${esc(meta[k]||'________________')}</p>`).join('')}</div><table><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(v=>`<td>${esc(v)||'&nbsp;'}</td>`).join('')}</tr>`).join('')}</tbody></table><p>Prepared by: __________________    Reviewed by: __________________    Approved by: __________________</p></body></html>`;
+    frame.srcdoc=html;
+  }
+  for(const el of [mode,count,paper,orientation])el.addEventListener('input',draw);
+  draw();
+  modal({title:'Document preview',body,size:'wide',footer:[h('button',{class:'btn',onclick:()=>v203Share(html,title)},'Share & distribute'),h('button',{class:'btn',onclick:()=>frame.contentWindow.print()},'Print / Save PDF'),h('button',{class:'btn primary',onclick:()=>v20Download(new Blob([html],{type:'text/html'}),title+' - '+mode.value.toLowerCase()+'.html')},'Download HTML')]});
+};
 const v20HintsObserver=new MutationObserver(()=>{for(const e of document.querySelectorAll('input:not([placeholder]),textarea:not([placeholder])')){if(e.type!=='text'&&e.tagName!=='TEXTAREA')continue;const label=e.closest('label')?.textContent||e.parentElement?.querySelector('label')?.textContent||e.getAttribute('aria-label')||e.id.replace(/^(tb|mh|hira|jha|ef)-/,'').replaceAll('-',' ');if(label)e.placeholder=v20Hint(label.trim());}});v20HintsObserver.observe(document.body,{childList:true,subtree:true});
 
 const v16Observer=new MutationObserver(()=>{for(const el of document.querySelectorAll('.calc-steps')){if(el.closest('details'))continue;const drawer=h('details',{class:'v16drawer'},h('summary',{},'Calculation details'));el.before(drawer);drawer.append(el);}});v16Observer.observe(document.body,{childList:true,subtree:true});
