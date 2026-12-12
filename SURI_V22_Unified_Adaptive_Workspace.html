@@ -1830,7 +1830,7 @@ function renderShell() {
   else if (route === 'import') mod = importMod;
   else if (route === 'activity') mod = activityMod;
   else if (route === 'calendar') mod = calendarMod;
-  else if (route === 'iso-ims') mod = v22IsoModule;
+  else if (route === 'iso-ims') mod = v22ImsEnabled ? v22IsoModule : {render(root){root.replaceChildren(h('h1',{},'ISO & IMS is disabled'),h('p',{},'Enable the module in Settings. Existing records are retained.'),h('button',{class:'btn',onclick:()=>{location.hash='#/settings';}},'Open Settings'));}};
   else if (route === 'safety-forms') mod = safetyFormsLibrary;
   else if (route === 'projects') mod = v16Projects;
   else if (route === 'companies') mod = {async render(root){await makeCRUD(CRUD_MODULES.companies).render(root);root.prepend(h('div',{class:'card'},h('h2',{},'Company tasks'),h('p',{class:'small'},'Open the shared task board and calendar; tasks are not duplicated.'),h('button',{class:'btn',onclick:()=>{location.hash='#/calendar';}},'Open Calendar & Tasks')));}};
@@ -3066,7 +3066,65 @@ v20Preview = function(def, record) {
  frame.srcdoc=html;
  modal({title:'Document preview',body:frame,size:'wide',footer:[h('button',{class:'btn',onclick:()=>v203Share(html,title)},'Share & distribute'),h('button',{class:'btn',onclick:()=>frame.contentWindow.print()},'Print / Save PDF'),h('button',{class:'btn primary',onclick:()=>v20Download(new Blob([html],{type:'text/html'}),title+(record?' - completed':' - blank')+'.html')},'Download HTML')]});
 };
-function startSuri(){try{if(!location.hash) location.hash='#/dashboard';renderShell();setupGlobalSearch();}catch(e){console.error(e);document.getElementById('app').textContent='SURI startup error: '+e.message;}}
+let v22ImsEnabled = false;
+let v22ImsStandards = [];
+const v22Standards = [
+ ['ISO 45001','Occupational health and safety','Requirements standard'],
+ ['ISO 9001','Quality management','Requirements standard'],
+ ['ISO 14001','Environmental management','Requirements standard'],
+ ['ISO 19011','Auditing','Guidance'],
+ ['ISO 31000','Risk management','Guidance'],
+ ['ISO 45003','Psychological health and safety','Guidance'],
+ ['ISO/IEC 27001','Information security','Requirements standard'],
+ ['ISO 50001','Energy management','Requirements standard'],
+ ['ISO 22301','Business continuity','Requirements standard'],
+ ['ISO 37001','Anti-bribery management','Requirements standard']
+];
+function v22SetImsNav(enabled) {
+ const items=NAV[1].items, i=items.findIndex(x=>x.id==='iso-ims');
+ if(enabled&&i<0) items.push({id:'iso-ims',l:'ISO & Integrated Management System'});
+ if(!enabled&&i>=0) items.splice(i,1);
+ v22ImsEnabled=enabled;
+}
+NAV_LABEL['iso-ims']='ISO & Integrated Management System';
+const v22SettingsRender=settingsMod.render;
+settingsMod.render=async function(root){
+ await v22SettingsRender.call(this,root);
+ const current=await DB.get('contextForms','suri-ims-settings');
+ const enabled=h('input',{type:'checkbox','aria-label':'Enable ISO and IMS module'}); enabled.checked=v22ImsEnabled;
+ const options=v22Standards.map(([id,title,kind])=>{const box=h('input',{type:'checkbox','aria-label':id});box.checked=v22ImsStandards.includes(id);return {id,box,label:h('label',{class:'btn-row'},box,h('span',{},id+' · '+title+' ('+kind+')'))};});
+ const save=h('button',{class:'btn primary',onclick:async()=>{
+  save.disabled=true;
+  try{const standards=options.filter(x=>x.box.checked).map(x=>x.id);await DB.put('contextForms',{...current,id:'suri-ims-settings',imsKind:'settings',enabled:enabled.checked,standards});v22ImsStandards=standards;v22SetImsNav(enabled.checked);toast('Management system settings saved','ok');renderShell();}
+  catch(e){toast('Could not save settings: '+e.message,'crit');save.disabled=false;}
+ }},'Save management system settings');
+ root.append(h('section',{class:'card'},h('h2',{},'Management System Settings'),h('p',{},'Enable the optional ISO & IMS checklist. Disabling hides navigation without deleting checklist records. This is a device database setting, not a company or project setting.'),h('label',{class:'btn-row'},enabled,'Enable ISO & IMS'),h('h3',{},'Standards in the reference panel'),h('p',{class:'small'},'Guidance standards are not certification requirements. Selections do not change or filter existing checklist records.'),h('div',{class:'form-grid'},options.map(x=>x.label)),save));
+};
+const v22IsoModule = {
+ async render(root) {
+  const records=(await DB.all('contextForms')).filter(r=>r.imsKind==='audit-item');
+  const groups=['4 · Context','5 · Leadership','6 · Planning','7 · Support','8 · Operation','9 · Performance evaluation','10 · Improvement'];
+  const statuses=['Not Evaluated','Conformity','Major Nonconformity','Minor Nonconformity','Observation','Opportunity for Improvement','Not Applicable'];
+  const icons={audit:'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11',open:'M12 9v4m0 4h.01M10.3 3.9 2.6 17.2a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0',clock:'M12 6v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0'};
+  const metric=(label,value,icon)=>h('div',{class:'kpi-c'},SVG(icons[icon],22),h('div',{class:'kpi-l'},label),h('div',{class:'kpi-v'},String(value)));
+  const counts={total:records.length,unassessed:records.filter(x=>x.classification==='Not Evaluated').length, findings:records.filter(x=>/Nonconformity/.test(x.classification||'')).length};
+  root.replaceChildren(h('div',{class:'ph'},h('div',{},h('h1',{},'ISO & Integrated Management System'),h('p',{class:'ps'},'Audit preparation and user-configured checklist items'))),h('div',{class:'grid kpi'},metric('Checklist items',counts.total,'audit'),metric('Not evaluated',counts.unassessed,'clock'),metric('Nonconformities recorded',counts.findings,'open')),h('p',{class:'small'},'Counts are not a conformity score, certification decision, or evidence of compliance. Verify all standard editions and mappings against licensed authoritative sources.'));
+  const standards=h('section',{class:'card'},h('h2',{},'Standards reference'),h('p',{class:'small'},'Reference list only — verify current status, applicability and transition deadlines before use.'));
+  if(!v22ImsStandards.length) standards.append(h('p',{class:'small'},'No standards selected. Choose applicable standards in Settings.'));
+  for(const [name,title,kind] of v22Standards.filter(x=>v22ImsStandards.includes(x[0]))) standards.append(h('div',{class:'btn-row',style:{padding:'8px 0',borderBottom:'1px solid var(--line)'}},h('strong',{},name),h('span',{},title),h('span',{class:'small'},kind+' · edition not verified')));
+  root.append(standards);
+  const section=h('section',{class:'card'},h('div',{class:'ph'},h('div',{},h('h2',{},'Audit checklist'),h('p',{class:'small'},'Add your own verified references and questions. No official requirements are preloaded.')),h('div',{class:'pa'},h('button',{class:'btn primary',onclick:()=>edit(null)},'+ Add checklist item'))));
+  for(const group of groups){const subset=records.filter(r=>r.group===group);const d=h('details',{},h('summary',{},group+' · '+subset.length+' items'));for(const r of subset)d.append(h('div',{class:'v20tile'},h('strong',{},r.reference||'Reference not entered'),h('span',{},r.question||'Question not entered'),h('small',{},(r.standard||'Standard not entered')+' · '+r.classification),h('button',{class:'btn',onclick:()=>edit(r)},'Edit')));section.append(d);}
+  root.append(section);
+  function edit(old){
+   const d=old||{id:uid(),imsKind:'audit-item',classification:'Not Evaluated'};const inputs={};const body=h('div',{class:'form-grid'});
+   const field=(key,label,kind='input',options=[])=>{const el=kind==='select'?h('select',{},options.map(v=>h('option',{value:v},v))):h(kind,{type:'text',placeholder:label,'aria-label':label});el.value=d[key]|| (kind==='select'?options[0]:'');inputs[key]=el;body.append(h('label',{},label,el));};
+   field('group','Clause group','select',groups);field('standard','Standard and edition');field('reference','Verified clause reference');field('question','Audit question','textarea');field('classification','Classification','select',statuses);field('justification','Not applicable justification','textarea');field('evidence','Objective evidence / document reference','textarea');field('finding','Finding','textarea');field('responsible','Responsible person');field('dueDate','Due date');
+   const m=modal({title:old?'Edit checklist item':'Add checklist item',body,size:'wide',footer:[h('button',{class:'btn',onclick:()=>m.close()},'Cancel'),h('button',{class:'btn primary',onclick:async()=>{if(!inputs.question.value.trim()||!inputs.reference.value.trim())return toast('Enter the verified clause reference and audit question','warn');if(inputs.classification.value==='Not Applicable'&&!inputs.justification.value.trim())return toast('Provide a justification for Not Applicable','warn');try{await DB.put('contextForms',{...d,...Object.fromEntries(Object.entries(inputs).map(([k,v])=>[k,v.value]))});m.close();await v22IsoModule.render(root);toast('Checklist item saved','ok');}catch(e){toast('Save failed: '+e.message,'crit');}}},'Save item')]});
+  }
+ }
+};
+async function startSuri(){try{const settings=await DB.get('contextForms','suri-ims-settings');v22ImsStandards=Array.isArray(settings?.standards)?settings.standards:[];v22SetImsNav(settings?.enabled===true);}catch(e){console.error('IMS settings unavailable',e);}try{if(!location.hash) location.hash='#/dashboard';renderShell();setupGlobalSearch();}catch(e){console.error(e);document.getElementById('app').textContent='SURI startup error: '+e.message;}}
 startSuri();
 </script>
 </body>
