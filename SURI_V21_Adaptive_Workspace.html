@@ -1450,6 +1450,8 @@ const documentsMod = {
     root.innerHTML = '';
     root.appendChild(h('div', { class: 'ph' }, h('div', {}, h('h1', {}, 'Document Library'), h('div', { class: 'ps' }, 'Upload and manage documents. Files are stored locally.'))));
     const file = h('input', { type: 'file', multiple: true });
+    const maxSize = h('input', {type:'number', min:'1', max:'100', value:'20', 'aria-label':'Maximum file size in MB'});
+    const uploadStatus = h('div', {'role':'status', class:'small'});
     const cat = h('select');
     for (const c of ['General', 'Safety', 'HR', 'Payroll', 'Compliance', 'Engineering', 'Reports']) cat.appendChild(h('option', { value: c }, c));
     const nameIn = h('input', { type: 'text', placeholder: 'Document label' });
@@ -1457,6 +1459,8 @@ const documentsMod = {
       h('div', { class: 'field' }, h('label', {}, 'Label'), nameIn),
       h('div', { class: 'field' }, h('label', {}, 'Category'), cat),
       h('div', { class: 'field' }, h('label', {}, 'Files'), file),
+      h('div', { class: 'field' }, h('label', {}, 'Maximum size per file (MB)'), maxSize),
+      uploadStatus,
       h('button', { class: 'btn primary', onclick: () => upload() }, 'Upload')));
     const host = h('div'); root.appendChild(host);
     async function draw() {
@@ -1471,13 +1475,21 @@ const documentsMod = {
           h('button', { class: 'btn sm danger', onclick: async () => { if (await confirmDlg('Delete?', { danger: true, okLabel: 'Delete' })) { await DB.del('documents', d.id); draw(); } }}, 'Delete'))));
     }
     async function upload() {
-      const files = file.files; if (!files.length) return toast('Choose file(s)', 'crit');
+      const files = [...file.files]; if (!files.length) return toast('Choose file(s)', 'crit');
+      const limit=Number(maxSize.value); if(!Number.isFinite(limit)||limit<1||limit>100)return toast('Enter a file size limit between 1 and 100 MB','crit');
+      let saved=0,failed=0; const existing=await DB.all('documents');
       for (const f of files) {
-        const reader = new FileReader();
-        const dataUrl = await new Promise(res => { reader.onload = () => res(reader.result); reader.readAsDataURL(f); });
-        await DB.put('documents', { id: uid(), label: nameIn.value || f.name, category: cat.value, filename: f.name, size: f.size, mime: f.type, dataUrl });
+        if(f.size>limit*1024*1024){failed++;uploadStatus.textContent=f.name+': exceeds the size limit.';continue;}
+        if(existing.some(d=>d.filename===f.name&&d.size===f.size)&&!confirm('A file with the same name and size exists: '+f.name+'. Upload another copy?')){failed++;continue;}
+        try{
+          const reader = new FileReader();
+          const dataUrl = await new Promise((resolve,reject)=>{reader.onprogress=e=>{if(e.lengthComputable)uploadStatus.textContent='Reading '+f.name+': '+Math.round(100*e.loaded/e.total)+'%';};reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error||new Error('File read failed'));reader.onabort=()=>reject(new Error('File read cancelled'));reader.readAsDataURL(f);});
+          await DB.put('documents', { id: uid(), label: nameIn.value || f.name, category: cat.value, filename: f.name, size: f.size, mime: f.type, dataUrl });
+          existing.push({filename:f.name,size:f.size});saved++;
+        }catch(e){failed++;uploadStatus.textContent=f.name+': '+e.message;}
       }
-      toast('Uploaded', 'ok'); nameIn.value = ''; file.value = ''; draw();
+      uploadStatus.textContent='Saved '+saved+' file(s); '+failed+' skipped or failed. Files are stored locally.';
+      if(saved)toast('Saved '+saved+' file(s)','ok'); nameIn.value = ''; file.value = ''; await draw();
     }
     draw();
   }
