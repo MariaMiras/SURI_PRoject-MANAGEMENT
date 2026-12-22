@@ -24143,10 +24143,10 @@
       async function v23OrgEdit(record, root) {
         const d = structuredClone(record),
           employees = await DB.all("employees"),
-          body = h("div"),
+          body = h("div", { class: "suri-org-editor" }),
           meta = h("div", { class: "form-grid" }),
-          list = h("div");
-        let orgZoom = 1;
+          list = h("div", { class: "suri-org-editor-chart" });
+        let orgZoom = 1, selectedOrgPosition = null;
         for (const [key, label] of [
           ["title", "Organization title"],
           ["subtitle", "Subtitle"],
@@ -24177,7 +24177,9 @@
         );
         function draw() {
           list.replaceChildren();
-          const controls = h("div", { class: "toolbar" },
+          const controls = h("div", { class: "toolbar suri-org-editor-toolbar" },
+            h("button", { class: "btn sm primary", type: "button", onclick: () => { const p = { id: uid(), title: "New position", parentId: "", employeeId: "", duties: "", requirements: "" }; d.positions.push(p); selectedOrgPosition = p.id; draw(); } }, "+ Add position"),
+            h("button", { class: "btn sm", type: "button", onclick: () => v23OrgPreview(d) }, "Preview / Print"),
             h("button", { class: "btn sm", type: "button", onclick: () => { d.positions.forEach(p => { delete p.x; delete p.y; }); draw(); } }, "Auto layout"),
             h("button", { class: "btn sm", type: "button", "aria-label": "Zoom out", onclick: () => { orgZoom = Math.max(.5, orgZoom - .1); draw(); } }, "−"),
             h("span", { class: "small" }, Math.round(orgZoom * 100) + "%"),
@@ -24187,9 +24189,10 @@
           const tip = h(
               "p",
               { class: "small" },
-              "Select a position to edit it; drag a card to move it. Auto layout resets manual positions.",
+              "Select a card to edit it below; drag a card to move it. Save the organization when finished. Auto layout resets manual positions.",
             ),
             canvas = h("div", {
+              class: "suri-org-editor-canvas",
               style: {
                 overflow: "auto",
                 border: "1px solid #dce3de",
@@ -24207,6 +24210,10 @@
           canvas.querySelectorAll(".org-position").forEach((node) => {
             node.style.cursor = "pointer";
             node.style.touchAction = "none";
+            if (node.getAttribute("data-position-id") === selectedOrgPosition) {
+              const rect = node.querySelector("rect");
+              if (rect) { rect.setAttribute("stroke", "#18392e"); rect.setAttribute("stroke-width", "3"); rect.setAttribute("fill", "#e5f0e4"); }
+            }
             let moved = false;
             node.addEventListener("pointerdown", (event) => {
               if (event.button !== 0) return;
@@ -24240,7 +24247,7 @@
               const pos = d.positions.find(
                 (p) => p.id === node.getAttribute("data-position-id"),
               );
-              if (pos) editPosition(pos);
+              if (pos) { selectedOrgPosition = pos.id; draw(); }
             };
             node.addEventListener("click", open);
             node.addEventListener("keydown", (e) => {
@@ -24250,7 +24257,28 @@
               }
             });
           });
-          list.append(controls, tip, canvas);
+          const selected = d.positions.find(p => p.id === selectedOrgPosition);
+          const panel = h("section", { class: "suri-org-editor-panel", "aria-label": "Position tools" });
+          if (selected) {
+            const title = h("input", { type: "text", value: selected.title || "", "aria-label": "Designation" });
+            const employee = h("select", { "aria-label": "Assigned employee" }, h("option", { value: "" }, "Vacant"), ...employees.map(e => h("option", { value: e.id }, [e.firstName, e.lastName].filter(Boolean).join(" ") || e.name || e.id)));
+            employee.value = selected.employeeId || "";
+            const supervisor = h("select", { "aria-label": "Reports to" }, h("option", { value: "" }, "Top level"), ...d.positions.filter(q => q.id !== selected.id).map(q => h("option", { value: q.id }, q.title)));
+            supervisor.value = selected.parentId || "";
+            const apply = () => {
+              if (!title.value.trim()) return toast("Enter designation", "warn");
+              const draft = { ...selected, title: title.value.trim(), employeeId: employee.value, parentId: supervisor.value };
+              if (!v23OrgValid({ ...d, positions: d.positions.map(q => q.id === selected.id ? draft : q) })) return toast("Reporting lines cannot contain cycles", "crit");
+              Object.assign(selected, draft); draw();
+            };
+            panel.append(h("strong", {}, "Position tools"), h("div", { class: "form-grid" }, h("label", {}, "Designation", title), h("label", {}, "Assigned employee", employee), h("label", {}, "Reports to", supervisor)), h("div", { class: "toolbar" },
+              h("button", { class: "btn sm primary", type: "button", onclick: apply }, "Apply changes"),
+              h("button", { class: "btn sm", type: "button", onclick: () => editPosition(selected) }, "More details"),
+              h("button", { class: "btn sm danger", type: "button", onclick: () => { if (d.positions.some(q => q.parentId === selected.id)) return toast("Reassign direct reports before removing this position", "warn"); if (confirm("Remove this position?")) { d.positions = d.positions.filter(q => q.id !== selected.id); selectedOrgPosition = null; draw(); } } }, "Remove"),
+              h("button", { class: "btn sm", type: "button", onclick: () => { selectedOrgPosition = null; draw(); } }, "Close")
+            ));
+          } else panel.append(h("span", { class: "small" }, "Select a position to open its editing tools."));
+          list.append(controls, tip, canvas, panel);
         }
         function editPosition(p) {
           const draft = structuredClone(p),
@@ -27636,6 +27664,7 @@ const suriDashboardPolish=document.createElement('style');suriDashboardPolish.te
 const suriOrgUiStyle=document.createElement("style");suriOrgUiStyle.textContent='.sidebar .nav{scrollbar-width:thin;scrollbar-color:#54836a transparent}.sidebar .grp-head{border-radius:8px}.sidebar .nav-link{font-size:13px;line-height:1.3}.suri-org-templates{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:14px}.suri-org-template[hidden]{display:none}.suri-org-template{min-width:0;text-align:left;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card,#fff);color:var(--text);font:inherit}.suri-org-template strong,.suri-org-template .small{display:block;margin-top:6px}.suri-org-thumb{height:105px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #dce3de;border-radius:8px;color:#54836a;font-size:12px}.suri-org-thumb svg{max-width:100%;max-height:100%;width:auto;height:auto}.suri-org-summary{margin-top:16px;padding:16px}.suri-org-summary-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.suri-org-summary h2{margin:0;font-size:16px}.suri-org-summary p{margin:4px 0 12px}.suri-org-saved-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}.suri-org-saved{border:1px solid var(--line);border-radius:10px;background:var(--card,#fff);color:var(--text);padding:8px;text-align:left;cursor:pointer;font:inherit;min-width:0}.suri-org-saved strong,.suri-org-saved small{display:block;overflow-wrap:anywhere;margin-top:5px}.suri-org-saved .suri-org-thumb{height:80px}.suri-org-template:hover,.suri-org-saved:hover{border-color:#54836a;box-shadow:0 4px 16px #18392e18}.suri-org-template:focus-visible,.suri-org-saved:focus-visible,.sidebar button:focus-visible{outline:2px solid #9ac3a6;outline-offset:2px}@media(max-width:900px){.shell,.shell.collapsed,.shell.sidebar-hidden{grid-template-columns:minmax(0,1fr)}.main,.content,.v23-executive-layout,.v23-executive-main{min-width:0;max-width:100%}.topbar{gap:6px;padding:0 10px}.bc{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}.v23-executive-layout,.v23-executive-layout.side-hidden{grid-template-columns:minmax(0,1fr)}.v23-executive-side{min-width:0}.v23-executive-main .grid.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.v23-executive-main .grid.c2{grid-template-columns:minmax(0,1fr)}.v23-executive-main .kpi-c{min-width:0}.v23-executive-main .kpi-l{overflow-wrap:anywhere}.suri-org-templates{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}@media(max-width:420px){.content{padding:12px}.suri-org-saved-grid,.suri-org-templates{grid-template-columns:repeat(2,minmax(0,1fr))}.v23-executive-main .kpi-l{font-size:10px}}';document.head.append(suriOrgUiStyle);
 const suriDashboardWithReports=dashboardMod.render;dashboardMod.render=async function(root){await suriDashboardWithReports.call(this,root);if(!root.isConnected)return;const main=root.querySelector(".v23-executive-main");if(!main)return;const records=(await DB.all("contextForms")).filter(r=>r.imsKind==="v23-organization"&&Array.isArray(r.positions));const employees=await DB.all("employees");if(!root.isConnected)return;const grid=h("div",{class:"suri-org-saved-grid"});for(const record of records.slice(0,6)){const thumb=h("div",{class:"suri-org-thumb"});thumb.innerHTML=suriOrgChartSvg(record,employees);grid.append(h("button",{type:"button",class:"suri-org-saved",onclick:()=>v23OrgPreview(record)},thumb,h("strong",{},record.title||"Untitled organization"),h("small",{},record.department||"Organization chart")));}const panel=h("section",{class:"card suri-org-summary"},h("div",{class:"suri-org-summary-head"},h("h2",{},"Departmental organizations"),h("button",{class:"btn sm",onclick:()=>{window.location.hash="#/organization-builder";}},"Open chart library")),h("p",{class:"small"},records.length+(records.length===1?" saved organization chart":" saved organization charts")+(records.length>6?" · showing first 6":"")),records.length?grid:h("p",{class:"small"},"No saved charts yet. Open the library to start with a department template."));const reports=main.querySelector(".v27reports");if(reports)reports.before(panel);else main.append(panel);};
 const suriDashboardV2Style=document.createElement("style");suriDashboardV2Style.textContent='.v23-executive-main .v4hero{position:relative;overflow:hidden;border-radius:20px;padding:24px 28px;margin-bottom:16px;background:linear-gradient(135deg,#18392e 0%,#2d5a47 45%,#54836a 100%);box-shadow:0 12px 32px #18392e30}.v23-executive-main .v4hero h1{font-size:1.55rem;margin:0 0 6px;line-height:1.2}.v23-executive-main .v4hero p{font-size:.85rem;max-width:480px}[data-theme=dark] .v23-executive-main .v4hero{background:linear-gradient(135deg,#0b1510,#14201a 45%,#1f3a2c)}.v23-executive-main .grid.kpi{gap:12px}.v23-executive-main .kpi-c{position:relative;overflow:hidden;min-width:0;min-height:105px;padding:15px 16px;border-radius:16px;box-shadow:var(--sh);transition:transform .2s,box-shadow .2s}.v23-executive-main .kpi-c:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#54836a,#d4e7c8);opacity:0}.v23-executive-main .kpi-c:hover{transform:translateY(-2px);box-shadow:0 10px 25px #18392e24}.v23-executive-main .kpi-c:hover:before,.v23-executive-main .kpi-c:focus-visible:before{opacity:1}.v23-executive-main .kpi-c:focus-visible{outline:3px solid #54836a;outline-offset:2px}.v23-executive-main .kpi-l{font-size:.69rem;line-height:1.3;letter-spacing:.06em;overflow-wrap:anywhere}.v23-executive-main .kpi-v{font-size:1.7rem;margin-top:10px;line-height:1.1}.v23-executive-main .grid.c2>.card,.v23-side-card,.suri-org-summary,.v27reports{border-radius:16px}.v23-executive-main .grid.c2>.card{padding:18px}.v23-side-card{padding:16px!important}.v23-executive-main .chart-box{height:180px}.v23-executive-main .grid.c2>*,.v23-executive-side>*{min-width:0}@media(max-width:900px){.shell,.shell.collapsed,.shell.sidebar-hidden{grid-template-columns:minmax(0,1fr)!important}.shell>.sidebar{position:fixed!important;width:min(280px,85vw)!important}.shell>.main{width:100%;min-width:0}.v23-executive-main .grid.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.v23-executive-main .v4hero{padding:20px}.v23-executive-main .grid.c2{grid-template-columns:minmax(0,1fr)}}@media(max-width:420px){.v23-executive-main .kpi-c{padding:12px;min-height:100px}.v23-executive-main .kpi-v{font-size:1.45rem}.v23-executive-main .v4hero h1{font-size:1.3rem}}@media(prefers-reduced-motion:reduce){.v23-executive-main .kpi-c{transition:none}}';document.head.append(suriDashboardV2Style);
+const suriOrgEditorStyle = document.createElement("style"); suriOrgEditorStyle.textContent = '.suri-org-editor > .form-grid{background:#f4f8f4;border:1px solid #dce7dc;padding:16px;border-radius:14px;margin-bottom:16px}.suri-org-editor-chart{position:relative;border:1px solid #dce7dc;border-radius:16px;background:#f3f7f3;padding:12px}.suri-org-editor-toolbar{position:sticky;top:0;z-index:3;background:white;padding:10px;border:1px solid #dce7dc;border-radius:12px;box-shadow:0 3px 12px #18392e12;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.suri-org-editor-chart>p{padding:0 4px;line-height:1.5}.suri-org-editor-canvas{min-height:260px!important;background-color:white!important;background-image:radial-gradient(#dce7dc 1px,transparent 1px);background-size:20px 20px}.suri-org-editor-canvas .org-position:focus-visible rect{stroke:#18392e;stroke-width:4}.suri-org-editor-panel{position:sticky;bottom:8px;z-index:2;margin:12px 0 0;padding:16px;background:white;border:1px solid #b8cfb9;border-radius:12px;box-shadow:0 6px 20px #18392e20}.suri-org-editor-panel strong{display:block;color:#18392e;margin-bottom:10px}.suri-org-editor-panel .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}@media(max-width:600px){.suri-org-editor-chart{padding:8px}.suri-org-editor-panel{padding:12px}.suri-org-editor-toolbar .btn{flex:1 1 auto}}'; document.head.append(suriOrgEditorStyle);
 // V28: keep existing richer navigation and add technical route once.
       startSuri();
     </script>
