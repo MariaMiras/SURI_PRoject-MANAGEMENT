@@ -28680,7 +28680,7 @@ dashboardMod.render=async function(root){root.replaceChildren();let wrap=E('div'
   const marker = 'suri-compact-jha-1';
   const isJha = d => d && d[0] === 'jha' && d[1] === 'Job Hazard Analysis';
   const controlTypes = ['Elimination','Substitution','Engineering','Administrative','PPE'];
-  const fields = ['Company','Project','Work activity','Location','Reference No.','Revision No.','Date','Department / Contractor'];
+  const fields = ['Company','Project','Work activity','Location','Package code','Project code','Department code','Reference No.','Revision No.','Date','Department / Contractor'];
   const library = {
     'Head protection':['Safety helmet / Hard hat','Helmet with chin strap','Bump cap','Electrical-rated safety helmet'],
     'Eye & face protection':['Safety glasses','Safety goggles','Chemical splash goggles','Face shield','Welding helmet','Welding goggles','Arc flash face shield'],
@@ -28698,7 +28698,7 @@ dashboardMod.render=async function(root){root.replaceChildren();let wrap=E('div'
   function getCustom(){ try{return JSON.parse(localStorage.getItem(customKey)||'[]').filter(x=>typeof x==='string')}catch(_){return []} }
   function docHtml(d){
     const all = dedupe([...(d.ppe||[]),...d.rows.flatMap(r=>r.ppe||[])]);
-    return `<!doctype html><html><head><meta charset="utf-8"><title>Job Hazard Analysis</title><style>@page{size:A4 landscape;margin:10mm}body{font:11px Arial;color:#172d26}h1{text-align:center;font-size:18px}.meta,.sign{display:grid;grid-template-columns:1fr 1fr;gap:7px}.sign{grid-template-columns:repeat(3,1fr);margin-top:20px}table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border:1px solid #718579;padding:6px;vertical-align:top;white-space:pre-wrap}th{background:#e6eee8}tr{break-inside:avoid}</style></head><body><h1>JOB HAZARD ANALYSIS (JHA)</h1><div class="meta">${fields.map(k=>`<div><b>${esc(k)}:</b> ${esc(d.meta[k]||'—')}</div>`).join('')}</div><table><thead><tr>${['No.','Sequence of job steps','Potential hazards','Possible consequences','Control type','Specific control measures','Step PPE'].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${d.rows.map((r,i)=>`<tr>${[i+1,r.step,r.hazard,r.consequence,(r.controls||[]).join(', '),r.measures,(r.ppe||[]).join(', ')].map(x=>`<td>${esc(x||'—')}</td>`).join('')}</tr>`).join('')}</tbody></table><p><b>Required PPE:</b> ${esc(all.join(', ')||'Not selected')}</p><p><b>PPE specifications:</b> ${esc(d.spec||'—')}</p><p><b>Remarks:</b> ${esc(d.remarks||'—')}</p><div class="sign">${['Prepared','Reviewed','Approved'].map(k=>`<div><b>${k} by:</b> ${esc(d.meta[k]||'________________')}<p>Signature / date: __________________</p></div>`).join('')}</div></body></html>`;
+    return `<!doctype html><html><head><meta charset="utf-8"><title>Job Hazard Analysis</title><style>@page{size:A4 landscape;margin:10mm}body{font:11px Arial;color:#172d26}h1{text-align:center;font-size:18px}.meta,.sign{display:grid;grid-template-columns:1fr 1fr;gap:7px}.sign{grid-template-columns:repeat(3,1fr);margin-top:20px}table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border:1px solid #718579;padding:6px;vertical-align:top;white-space:pre-wrap}th{background:#e6eee8}tr{break-inside:avoid}</style></head><body><h1>JOB HAZARD ANALYSIS (JHA)</h1><div class="meta">${fields.map(k=>`<div><b>${esc(k)}:</b> ${esc(d.meta[k]||'—')}</div>`).join('')}<div><b>Control number:</b> ${esc(['Package code','Project code','Department code','Reference No.','Revision No.'].map(k=>String(d.meta[k]||'').trim()).filter(Boolean).join(' / ')||'—')}</div></div><table><thead><tr>${['No.','Sequence of job steps','Potential hazards','Possible consequences','Control type','Specific control measures','Step PPE'].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${d.rows.map((r,i)=>`<tr>${[i+1,r.step,r.hazard,r.consequence,(r.controls||[]).join(', '),r.measures,(r.ppe||[]).join(', ')].map(x=>`<td>${esc(x||'—')}</td>`).join('')}</tr>`).join('')}</tbody></table><p><b>Required PPE:</b> ${esc(all.join(', ')||'Not selected')}</p><p><b>PPE specifications:</b> ${esc(d.spec||'—')}</p><p><b>Remarks:</b> ${esc(d.remarks||'—')}</p><div class="sign">${['Prepared','Reviewed','Approved'].map(k=>`<div><b>${k} by:</b> ${esc(d.meta[k]||'________________')}<p>Signature / date: __________________</p></div>`).join('')}</div></body></html>`;
   }
   function showPreview(d){
     const html=docHtml(d),frame=h('iframe',{title:'JHA preview',style:{width:'100%',height:'65vh',background:'white'}});
@@ -28717,7 +28717,7 @@ dashboardMod.render=async function(root){root.replaceChildren();let wrap=E('div'
       body.replaceChildren(h('h2',{},'JOB HAZARD ANALYSIS (JHA)'),h('p',{class:'small'},'Select controls and PPE for the actual hazards. Competent personnel must verify ratings and compatibility.'));
       const meta=h('div',{class:'sjha-meta'});
       for(const key of fields)meta.append(h('label',{},key,text(d.meta[key],key,v=>d.meta[key]=v)));
-      body.append(meta,h('div',{class:'sjha-guide'},...controlTypes.map((x,i)=>h('span',{class:'sjha-color-'+i},x))));
+      const control=h('p',{'aria-live':'polite'});function updateControl(){control.textContent='Control number: '+(['Package code','Project code','Department code','Reference No.','Revision No.'].map(k=>meta.querySelector('[aria-label="'+k+'"]')?.value.trim()).filter(Boolean).join(' / ')||'Not specified')}meta.addEventListener('input',updateControl);updateControl();body.append(meta,control,h('div',{class:'sjha-guide'},...controlTypes.map((x,i)=>h('span',{class:'sjha-color-'+i},x))));
       const table=h('table',{class:'sjha-table'}),head=h('tr',{},...['No.','Sequence of job steps','Potential hazards','Possible consequences','Control type','Specific control measures','Step PPE',''].map(x=>h('th',{},x))),tbody=h('tbody');
       table.append(h('thead',{},head),tbody);
       d.rows.forEach((row,i)=>{
@@ -28828,5 +28828,44 @@ dashboardMod.render=async function(root){root.replaceChildren();let wrap=E('div'
   const key='suri.enterprise.navigation.recent.v1';
   function record(){const id=decodeURIComponent(location.hash.replace(/^#\//,''));if(!entries.has(id))return;try{let recent=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(recent))recent=[];recent=recent.filter(x=>x&&typeof x.id==='string'&&x.id!==id&&entries.has(x.id));recent.unshift({id,visitedAt:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(recent.slice(0,20)))}catch(e){console.warn('Navigation history unavailable',e)}}
   window.addEventListener('hashchange',record);record();renderShell();
+}
+</script>
+
+<script>
+{
+ // New drafts use versioned, form-specific columns; legacy records continue through their original definitions.
+ const previousEditor=v20Doc,previousPreview=v20Preview, marker='suri-safety-form-v1';
+ const schemas={
+  ppe:['PPE item','Required specification / rating','Person / activity','Condition / inspection','Remarks'],
+  hse:['Policy topic','Commitment / requirement','Responsible person','Review / evidence'],
+  jsa:['Sequence of job steps','Potential hazards','Possible consequences','Control measures','Control type','Responsible person'],
+  ptw:['Activity / permit condition','Hazard / isolation','Required control / verification','Responsible person','Status / remarks'],
+  loto:['Equipment / energy source','Isolation point','Isolation method / lock ID','Verification / try-out','Authorized person','Remarks'],
+  sop:['Step / sequence','Instruction','Hazard / precaution','Responsible role','Reference / record'],
+  swms:['Work step','Hazard / consequence','Control measures and safe method','Responsible person','Monitoring / review'],
+  msds:['Product / chemical name','Supplier','SDS revision date','Storage location','SDS reference / document link','Remarks'],
+  fmea:['Process / item','Failure mode','Potential effects','Potential causes','Existing controls','Severity','Occurrence','Detection','Recommended action / owner'],
+  cpr:['Participant','Training provider / instructor','Training date','Competency / assessment','Certificate reference','Expiry / remarks'],
+  frt:['First-aid item / location','Required quantity','Available quantity','Condition / expiry','Action / remarks'],
+  ehs:['Area / activity','Observation / requirement','Condition / finding','Corrective action','Owner / due date'],
+  ert:['Team member','Emergency role','Contact / reference','Training / competency','Availability / remarks'],
+  hazop:['Node / process parameter','Guide word / deviation','Possible causes','Potential consequences','Existing safeguards','Recommendation / owner'],
+  pid:['Process / activity','Inputs','Outputs','Responsible person','Related risks / controls','References'],
+  bbs:['Activity observed','Safe behavior','At-risk behavior / exposure','Feedback / action','Observer / date'],
+  ndt:['Item / weld reference','Method','Procedure / acceptance reference','Technician / qualification','Result / report reference','Remarks'],
+  rca:['Problem / evidence','Potential cause','Analysis / verification','Root cause','Corrective action / owner','Due date'],
+  moc:['Proposed change','Affected system / process','Hazard / impact','Required review / control','Responsible person','Status / evidence']
+ };
+ function find(def){return v20SourceCatalog.find(x=>def?.[1]===x.title+' — '+x.desc)}
+ function adapted(def,id){return [def[0],def[1],[...def[2],'Package code','Project code','Department code'],schemas[id],['']]}
+ v20Doc=function(def,record){const f=find(def);if(!f||!schemas[f.id]||(record&&record.formSchema!==marker))return previousEditor(def,record);const d=record||{id:uid(),formSchema:marker,formType:f.id,meta:{},rows:[schemas[f.id].map(()=> '')]};return v21GeneralDoc(adapted(def,f.id),d)};
+ function alignedPreview(def,record,f){
+  const keys=[...new Set(['Company','Project','Document number','Revision','Date',...def[2],'Package code','Project code','Department code','Prepared date','Reviewed date','Approval date'])],cols=schemas[f.id], rows=record?.rows||[cols.map(()=>'')];
+  const escape=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>${escape(def[1])}</title><style>@page{size:A4 ${cols.length>5?'landscape':'portrait'};margin:12mm}body{font:12px Arial;color:#18392e;margin:20px}h1{font-size:18px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.field{border:1px solid #a7b7ac;border-radius:6px;padding:6px;white-space:pre-wrap;min-height:30px}.field b{display:block;font-size:10px;margin-bottom:4px}table{border-collapse:collapse;width:100%;margin-top:14px;table-layout:fixed}th,td{border:1px solid #82958a;padding:6px;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}th{background:#e5eee4}thead{display:table-header-group}tr{break-inside:avoid}</style></head><body><h1>${escape(def[1])}</h1><div class="fields">${keys.map(k=>`<div class="field"><b>${escape(k)}</b>${escape(record?.meta?.[k]||' ')}</div>`).join('')}</div><p><b>Control number:</b> ${escape(['Package code','Project code','Department code','Document number','Revision'].map(k=>String(record?.meta?.[k]||'').trim()).filter(Boolean).join(' / ')||'—')}</p><table><thead><tr>${cols.map(c=>`<th>${escape(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${cols.map((_,i)=>`<td>${escape(row[i]||' ')}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`;
+  const frame=h('iframe',{title:'Document preview',style:{width:'100%',height:'65vh',background:'white',border:'1px solid #ccc'}});frame.srcdoc=html;
+  modal({title:'Document preview',body:frame,size:'wide',footer:[h('button',{class:'btn',onclick:()=>v203Share(html,def[1])},'Share & distribute'),h('button',{class:'btn',onclick:()=>frame.contentWindow.print()},'Print / Save PDF'),h('button',{class:'btn primary',onclick:()=>v20Download(new Blob([html],{type:'text/html;charset=utf-8'}),def[1].replace(/[^a-zA-Z0-9._-]+/g,'_')+'.html')},'Download HTML')]});
+ }
+ v20Preview=function(def,record){const f=find(def);if(!f||!schemas[f.id]||(record&&record.formSchema!==marker))return previousPreview(def,record);return alignedPreview(def,record,f)};
 }
 </script>
