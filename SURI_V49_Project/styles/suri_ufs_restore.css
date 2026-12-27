@@ -1,0 +1,74 @@
+
+/* SURI V49 — Uploaded Form Studio: restored old clean library UI + retained improvements */
+.ufs-library{background:#f5f7ed!important;color:#26352e!important;padding:16px!important;border-radius:14px!important;gap:14px!important;--sf-card:#fff;--sf-bg:#f7f9f7;--sf-line:#dce5df;--sf-text:#26352e;--sf-muted:#63786d;--accent:#54836a}
+.ufs-library .ufs-library-head{align-items:center!important}
+.ufs-library .ufs-library-head h1{color:#26352e!important;font-size:24px!important;font-weight:700!important;letter-spacing:-.01em}
+.ufs-library .ufs-library-head p{color:#63786d!important;font-size:12px!important}
+.ufs-library .ufs-head-actions{gap:8px!important}
+.ufs-library .ufs-head-actions .btn{background:#fff!important;border:1px solid #dce5df!important;color:#26352e!important;border-radius:8px!important;min-height:36px!important;font-size:12px!important;padding:0 13px!important;box-shadow:none!important;transform:none!important}
+.ufs-library .ufs-head-actions .btn.primary{background:#54836a!important;border-color:#54836a!important;color:#fff!important}
+.ufs-library .ufs-upload-zone{min-height:140px!important;border:2px dashed #dce5df!important;border-radius:12px!important;background:#fff!important;box-shadow:none!important;transform:none!important}
+.ufs-library .ufs-upload-zone:hover,.ufs-library .ufs-upload-zone.over{border-color:#54836a!important;background:#fff!important;box-shadow:none!important;transform:none!important}
+.ufs-library .ufs-upload-zone svg{width:34px!important;height:34px!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;color:#54836a!important;box-shadow:none!important}
+.ufs-library .ufs-upload-zone strong{color:#26352e!important;font-size:14px!important}
+.ufs-library .ufs-upload-zone small{color:#63786d!important;font-size:11px!important}
+.ufs-library .ufs-tabs{background:#fff!important;border:1px solid #dce5df!important;border-radius:9px!important;padding:4px!important}
+.ufs-library .ufs-tabs button{border-radius:6px!important;padding:7px 15px!important;color:#63786d!important;font-size:12px!important}
+.ufs-library .ufs-tabs button.active{background:#54836a!important;color:#fff!important}
+.ufs-library .ufs-library-bar input[type=search]{min-height:38px!important;border:1px solid #dce5df!important;border-radius:8px!important;background:#fff!important;color:#26352e!important}
+.ufs-library .ufs-counts{display:flex!important;gap:10px!important;margin:0!important}
+.ufs-library .ufs-count-card{flex:1;background:#fff!important;background-image:none!important;border:1px solid #dce5df!important;border-left:1px solid #dce5df!important;border-radius:10px!important;box-shadow:none!important;padding:14px 16px!important}
+.ufs-library .ufs-count-card strong{color:#26352e!important;font-size:24px!important}
+.ufs-library .ufs-count-card small{color:#63786d!important;font-size:11px!important}
+.ufs-library .ufs-template-grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))!important;gap:12px!important}
+.ufs-library .ufs-template{background:#fff!important;background-image:none!important;border:1px solid #dce5df!important;border-left:1px solid #dce5df!important;border-radius:12px!important;box-shadow:none!important;padding:14px!important}
+.ufs-library .ufs-template:hover{transform:none!important;box-shadow:0 2px 8px rgba(24,57,46,.06)!important}
+.ufs-library .ufs-template h3{color:#26352e!important;font-size:14px!important}
+.ufs-library .ufs-template-icon{background:#f7f9f7!important;color:#54836a!important;border:1px solid #dce5df!important}
+.ufs-library .ufs-chip{background:#f7f9f7!important;color:#54645b!important;border:1px solid #dce5df!important}
+.ufs-library .ufs-chip.ufs-status-chip{background:#e5f4ea!important;color:#1c5734!important;border-color:#9fd1b0!important}
+.ufs-library .ufs-empty{background:#fff!important;border:1px dashed #dce5df!important;border-radius:12px!important;color:#63786d!important;padding:34px 20px!important}
+.ufs-library .ufs-empty h3{color:#63786d!important;font-size:15px!important}
+.ufs-library .ufs-empty p{font-size:11.5px!important}
+.ufs-library .ufs-status{color:#63786d!important}
+/* Uploaded Form Studio editor improvements: signature / photo / preview */
+.ufs-extra{border:1px solid var(--line,#dce5df);border-radius:14px;background:var(--white,#fff);padding:14px;display:grid;gap:10px}
+.ufs-extra[hidden]{display:none!important}
+.ufs-extra>h3{margin:0;font-size:13.5px;color:var(--forest,#18392e);display:flex;align-items:center;gap:7px}
+.ufs-extra>h3:before{content:'';width:4px;height:14px;border-radius:2px;background:var(--secondary,#54836a)}
+.ufs-extra-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ufs-extra-box{display:grid;gap:7px;padding:10px;border:1px solid var(--line,#dce5df);border-radius:11px;background:var(--bg,#f7f9f7);min-width:0}
+.ufs-extra-box>strong{font-size:11px;color:var(--forest,#18392e)}
+.ufs-sigpad-wrap{height:130px;border:1.5px dashed var(--line2,var(--line,#9db3a4));border-radius:10px;background:#fff;overflow:hidden}
+.ufs-sigpad{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.ufs-extra-actions{display:flex;gap:5px;flex-wrap:wrap}
+.ufs-extra-actions .btn{min-height:27px;font-size:10px;padding:4px 8px}
+.ufs-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:7px}
+.ufs-photo-item{margin:0;position:relative;padding:5px;border:1px solid var(--line,#dce5df);border-radius:9px;background:#fff}
+.ufs-photo-item img{width:100%;height:82px;object-fit:cover;border-radius:6px;display:block}
+.ufs-photo-item figcaption{font-size:9px;color:var(--muted,#63786d);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ufs-photo-item .sfs-row-del{position:absolute;top:4px;right:4px;width:22px!important;height:22px!important;min-width:22px;padding:0}
+.ufs-preview-wrap{max-height:70vh;overflow:auto;padding:10px;border-radius:10px;background:#dfe6e2}
+.ufs-preview-paper{max-width:1100px;margin:0 auto;padding:22px;background:#fff;color:#18392e;border-radius:8px;box-shadow:0 6px 22px rgba(0,0,0,.14);font:12px/1.45 Arial,sans-serif}
+.ufs-preview-head{display:flex;justify-content:space-between;gap:12px;border-bottom:3px solid #18392e;padding-bottom:10px;margin-bottom:12px}
+.ufs-preview-head strong{letter-spacing:.12em;font-weight:700;color:#4b6b5a}
+.ufs-preview-head h1{margin:4px 0 0;font-size:20px;color:#18392e}
+.ufs-preview-head small{display:block;margin-top:3px;font-size:10px;color:#5a7365}
+.ufs-preview-pages{display:grid;gap:14px}
+.ufs-preview-page-wrap small{display:block;font-size:9.5px;color:#5a7365;margin-bottom:4px}
+.ufs-preview-page{position:relative;width:100%;background:#fff no-repeat center/100% 100%;border:1px solid #cbd8d0;border-radius:6px;overflow:hidden}
+.ufs-preview-field{position:absolute;display:flex;align-items:center;padding:2px 4px;font-size:11px;line-height:1.2;color:#102a20;background:rgba(255,255,255,.72);border-radius:3px;overflow:hidden;white-space:pre-wrap;box-sizing:border-box}
+.ufs-preview-field.static{background:transparent;font-weight:700}
+.ufs-preview-field.missing{border:1px dashed #c0392b}
+.ufs-preview-evidence{margin-top:14px}
+.ufs-preview-evidence h3{font-size:13px;border-left:4px solid #18392e;padding-left:7px;color:#18392e}
+.ufs-preview-evidence-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.ufs-preview-evidence figure{margin:0;border:1px solid #cbd8d0;border-radius:7px;padding:6px;background:#f7faf8}
+.ufs-preview-evidence img{max-width:100%;max-height:210px;display:block;margin:0 auto}
+.ufs-preview-evidence figcaption{font-size:9px;color:#5a7365;margin-top:4px}
+.ufs-preview-foot{font-size:9px;color:#64786d;margin-top:14px}
+html[data-suri-skin="oled"] .ufs-extra,html[data-suri-skin="oled"] .ufs-extra-box,html[data-suri-skin="oled"] .ufs-photo-item{background:linear-gradient(145deg,#0e1a26,#0a111a)!important;color:#e6f7fb!important;border-color:#17303c!important}
+html[data-suri-skin="oled"] .ufs-extra>h3,html[data-suri-skin="oled"] .ufs-extra-box>strong{color:#eefcff!important}
+html[data-suri-skin="oled"] .ufs-sigpad-wrap{background:#071019!important;border-color:#1b3a48!important}
+html[data-suri-skin="oled"] .ufs-preview-paper{background:#fff!important;color:#18392e!important}
+@media(max-width:700px){.ufs-extra-grid{grid-template-columns:1fr}.ufs-preview-evidence-grid{grid-template-columns:repeat(2,1fr)}}

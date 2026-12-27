@@ -1,0 +1,216 @@
+{
+  "code": "HSE-MH-001",
+  "title": "HSE Daily Manhour & Manpower Report",
+  "department": "Safety Management & Safety Engineering",
+  "category": "Man-hour & Manpower Monitoring",
+  "primary": false,
+  "industry": [
+    "Construction",
+    "Manufacturing",
+    "Logistics",
+    "Warehouse",
+    "Engineering"
+  ],
+  "formType": "MH",
+  "prefix": "MH",
+  "numbering": "SURI-[COMPANY]-[PROJECT]-[DEPT]-[FORM TYPE]-[YEAR]-[SEQUENCE]",
+  "fields": [
+    {
+      "key": "Shift",
+      "label": "Shift",
+      "type": "select",
+      "options": [
+        "Day",
+        "Night",
+        "Full Day"
+      ],
+      "required": false
+    },
+    {
+      "key": "Weather",
+      "label": "Weather",
+      "type": "text",
+      "options": [],
+      "required": false
+    },
+    {
+      "key": "Supervisor",
+      "label": "Supervisor",
+      "type": "text",
+      "options": [],
+      "required": false
+    },
+    {
+      "key": "Prepared by",
+      "label": "Prepared by",
+      "type": "text",
+      "options": [],
+      "required": false
+    },
+    {
+      "key": "Toolbox Talks",
+      "label": "Toolbox Talks",
+      "type": "number",
+      "options": [],
+      "required": false
+    },
+    {
+      "key": "Safety Observations",
+      "label": "Safety Observations",
+      "type": "number",
+      "options": [],
+      "required": false
+    },
+    {
+      "key": "Unsafe Conditions",
+      "label": "Unsafe Conditions",
+      "type": "number",
+      "options": [],
+      "required": false
+    },
+    {
+      "key": "Unsafe Acts",
+      "label": "Unsafe Acts",
+      "type": "number",
+      "options": [],
+      "required": false
+    },
+    {
+      "key": "Near Misses",
+      "label": "Near Misses",
+      "type": "number",
+      "options": [],
+      "required": false
+    },
+    {
+      "key": "First Aid Cases",
+      "label": "First Aid Cases",
+      "type": "number",
+      "options": [],
+      "required": false
+    },
+    {
+      "key": "Recordable Injuries",
+      "label": "Recordable Injuries",
+      "type": "number",
+      "options": [],
+      "required": false
+    },
+    {
+      "key": "Lost Time Incidents",
+      "label": "Lost Time Incidents",
+      "type": "number",
+      "options": [],
+      "required": false
+    },
+    {
+      "key": "PPE Compliance (%)",
+      "label": "PPE Compliance (%)",
+      "type": "number",
+      "options": [],
+      "required": false
+    },
+    {
+      "key": "Permits Issued",
+      "label": "Permits Issued",
+      "type": "number",
+      "options": [],
+      "required": false
+    },
+    {
+      "key": "Equipment Inspected",
+      "label": "Equipment Inspected",
+      "type": "number",
+      "options": [],
+      "required": false
+    },
+    {
+      "key": "Housekeeping Score",
+      "label": "Housekeeping Score (0-100)",
+      "type": "number",
+      "options": [],
+      "required": false
+    }
+  ],
+  "tables": [
+    {
+      "title": "Manpower & Manhours by Trade",
+      "cols": [
+        {
+          "key": "trade",
+          "label": "Trade / crew",
+          "type": "text",
+          "options": []
+        },
+        {
+          "key": "pax",
+          "label": "Headcount",
+          "type": "number",
+          "options": []
+        },
+        {
+          "key": "hours",
+          "label": "Hours / Man",
+          "type": "number",
+          "options": []
+        },
+        {
+          "key": "mh",
+          "label": "Manhours",
+          "type": "number",
+          "options": []
+        },
+        {
+          "key": "remarks",
+          "label": "Remarks",
+          "type": "text",
+          "options": []
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "title": "HSE Activity & Incidents",
+      "fields": [
+        {
+          "key": "Incident Summary",
+          "label": "HSE activity / incident summary",
+          "type": "textarea",
+          "options": [],
+          "required": false
+        }
+      ]
+    },
+    {
+      "title": "Compliance & Verification",
+      "fields": [
+        {
+          "key": "Compliance Notes",
+          "label": "PPE / permit / equipment / housekeeping notes",
+          "type": "textarea",
+          "options": [],
+          "required": false
+        }
+      ]
+    },
+    {
+      "title": "Remarks / Observations",
+      "fields": [
+        {
+          "key": "Remarks",
+          "label": "Notes / observations",
+          "type": "textarea",
+          "options": [],
+          "required": false
+        }
+      ]
+    }
+  ],
+  "instructions": "Daily HSE manhour and manpower report adapted from the SURI HSE Daily Manhour & Manpower standalone form. Enter trade headcount and hours per man; total manhours are derived from headcount x hours. Record HSE activities, incidents, compliance and verification. Entries are stored as SURI V49 controlled records.",
+  "approvals": [
+    "Prepared by",
+    "Reviewed by",
+    "Approved by"
+  ]
+}

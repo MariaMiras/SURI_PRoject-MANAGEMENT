@@ -1,0 +1,107 @@
+{
+  "version": "V49",
+  "generated": true,
+  "environment": "Headless Google Chrome via Puppeteer-core on macOS; file:// origin",
+  "results": {
+    "javascript_syntax_all_inline_scripts": {
+      "status": "PASS",
+      "detail": "0 syntax failures across all inline scripts"
+    },
+    "builtin_diagnostics": {
+      "status": "PASS",
+      "detail": "38/38 tests passed, 0 console errors"
+    },
+    "standard_routes": {
+      "status": "PASS",
+      "detail": "59 routes checked (including V49 routes), 0 errors, 0 empty"
+    },
+    "registered_routes": {
+      "status": "PASS",
+      "detail": "95 registered routes checked, 0 issues"
+    },
+    "master_forms_library_ui": {
+      "status": "PASS",
+      "detail": "611 templates loaded, 25 departments, folder grid, search, grid/list/table views, favorites/recent, pagination, records tabs"
+    },
+    "form_wizard": {
+      "status": "PASS",
+      "detail": "Wizard loads department, template, company, project and document info; opens editor"
+    },
+    "form_editor_save": {
+      "status": "PASS",
+      "detail": "Saved Project Quality Plan record with auto document number; stats updated"
+    },
+    "hse_daily_manhour_manpower_template": {
+      "status": "PASS",
+      "detail": "HSE-MH-001 opened with 42 fields and 1 trade table; preview rendered; numbering SURI-CO-001-HSE-MH-2026-0001"
+    },
+    "document_numbering": {
+      "status": "PASS",
+      "detail": "Full mode generates SURI-CO-001-QC-QC-2026-0001; duplicate check implemented on save; settings modal implemented"
+    },
+    "attachments_photo_manager": {
+      "status": "PARTIAL",
+      "detail": "Upload, image compression, captions, preview, delete, basic rectangle/arrow/freehand annotation implemented; crop/rotate/resize/reorder absent"
+    },
+    "export_html_json_csv_pdf_word_excel": {
+      "status": "PARTIAL",
+      "detail": "Exports implemented; HTML/JSON/CSV/PDF/Word/Excel code paths present; PDF/Word/Excel require bundled/CDN libraries and were not all download-verified"
+    },
+    "loto_studio": {
+      "status": "PARTIAL",
+      "detail": "Isolation sheet with photo, numbered markers, point register, save, print implemented; dedicated shift handover and return-to-service workflow screens not implemented as separate UI (templates exist in catalog)"
+    },
+    "manhours_preview_report_hidden": {
+      "status": "PASS",
+      "detail": "Report preview card hidden on Man-hours Monitoring; layout columns adjusted; mobile overflow fixed and 24 responsive checks passed"
+    },
+    "responsive": {
+      "status": "PASS",
+      "detail": "24 checks at 320/390/768/1024 across V49 Forms, LOTO, Man-hours, Settings, My Workspace, Procurement Forms \u2014 0 overflow"
+    },
+    "legacy_features_preserved": {
+      "status": "PASS",
+      "detail": "Existing diagnostics, routes and previous modules load with 0 console errors"
+    },
+    "database_migration": {
+      "status": "PASS",
+      "detail": "No destructive migration; V49 uses existing contextForms store with new imsKind values"
+    },
+    "ios_notification_center": {
+      "status": "PASS",
+      "detail": "Frosted iOS panel, grouped cards Today/Earlier, All/Unread/Overdue/History tabs, severity filter, expand details, Done/Pending/Snooze/Dismiss actions, right-click/long-press context menu, swipe gestures, banners, DND/quiet hours, settings modal, connected sources, duplicate prevention, source navigation"
+    },
+    "ios_notification_sources": {
+      "status": "PASS",
+      "detail": "Tasks, corrective actions, meetings, inspections, permits, documents, V49 form approvals/expiry/inventory, LOTO verification pending; badge and banner tested"
+    },
+    "user_profile_admin": {
+      "status": "PASS",
+      "detail": "SURI-styled User Profile & Admin route: profile, avatar upload, signature pad, preferences, password UI, users CRUD, roles permission matrix, settings, audit log, backup export; OLED and responsive"
+    },
+    "v49_signature_and_photos": {
+      "status": "PASS",
+      "detail": "V49 editor has 3 signature pads (Prepared/Reviewed/Approved) with draw/typed fallback saved in records and preview/print; photo/evidence manager retained"
+    },
+    "sfs_other_forms_signature_photos": {
+      "status": "PASS",
+      "detail": "Procurement/Logistics/Equipment/Manpower sfs editor now includes signature pad and photo upload with compressed previews and saved record fields"
+    },
+    "construction_form_modern_fillable": {
+      "status": "PASS",
+      "detail": "Document Transmittal & construction controlled forms upgraded: curvy fillable editor, company logo upload, 3 signature pads with typed-name fallback, photo/evidence upload, modern print/preview with logo/signatures; opened route"
+    },
+    "update_star_notification": {
+      "status": "PASS",
+      "detail": "Corner star badges on updated nav items/containers and update banner listing updated modules; persists timestamp and fades/removes after 10 minutes"
+    },
+    "visual_engineering_design_studio": {
+      "status": "PARTIAL",
+      "detail": "V49 Design Studio route with Creative/Engineering modes, 81 vector symbols across 20 categories, 20 templates, SVG canvas, grid/snap/ortho, tools, layers, properties, pages, logo/photo forms, export SVG/PNG/JSON/PDF/basic DXF, save; advanced AutoCAD ops (trim/extend/fillet/chamfer/array/hatch/calibration refinement) partial or basic"
+    },
+    "warehouse_floorplan_template": {
+      "status": "PASS",
+      "detail": "Warehouse Floor Plan template now includes walls, partitions, pedestrian/vehicle routes, labels, dimensions, loading dock, emergency zone and auto-fit canvas"
+    }
+  }
+}
