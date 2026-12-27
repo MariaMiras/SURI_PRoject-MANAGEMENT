@@ -171850,5 +171850,54 @@ const obs=new MutationObserver(()=>{document.querySelectorAll('.modal .mb-body')
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>obs.observe(document.body,{childList:true,subtree:true}));else obs.observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+<style id="suri-oled-polish">/* SURI V49 — OLED Waterfall UI polish: crisp pixels, high contrast, waterfall depth */
+*{-webkit-font-smoothing:antialiased!important;-moz-osx-font-smoothing:grayscale!important;text-rendering:geometricPrecision}
+svg{shape-rendering:geometricPrecision}
+html[data-suri-skin="oled"]{color-scheme:dark;--forest:#e8fbff;--secondary:#22d3ee;--sage:#0d2b38;--doc-preview:#071019;--bg:#03070d;--white:#0b141e;--text:#e6f7fb;--muted:#8fb2c4;--line:#163242;--line2:#1e495c}
+html[data-suri-skin="oled"] body{background:
+  radial-gradient(1200px 720px at 12% -12%,rgba(34,211,238,.16),transparent 62%),
+  radial-gradient(900px 620px at 96% 8%,rgba(37,99,235,.15),transparent 60%),
+  linear-gradient(180deg,#02060b 0%,#04101a 48%,#02070d 100%)!important;color:#e6f7fb!important;background-attachment:fixed!important}
+html[data-suri-skin="oled"] body::before{background:
+  linear-gradient(90deg,transparent 0%,rgba(34,211,238,.08) 16%,rgba(34,211,238,.16) 24%,rgba(37,99,235,.12) 33%,rgba(34,211,238,.05) 44%,transparent 60%,rgba(34,211,238,.08) 76%,transparent 100%),
+  linear-gradient(180deg,transparent 0%,rgba(14,116,144,.14) 38%,rgba(34,211,238,.06) 62%,transparent 82%)!important;opacity:.9!important;filter:none!important}
+html[data-suri-skin="oled"] .sidebar{background:linear-gradient(180deg,#06121c 0%,#071722 42%,#040b12 100%)!important;border-right:1px solid #163242!important;box-shadow:inset -1px 0 0 rgba(34,211,238,.07),8px 0 32px rgba(0,0,0,.35)!important;color:#cfe6f2!important}
+html[data-suri-skin="oled"] .sidebar .nav-link{border-radius:8px!important;border:1px solid transparent;color:#b9d6e4!important;font-weight:600;letter-spacing:.01em}
+html[data-suri-skin="oled"] .sidebar .nav-link:hover{background:rgba(34,211,238,.08)!important;border-color:rgba(34,211,238,.22)!important;color:#ecfcff!important}
+html[data-suri-skin="oled"] .sidebar .nav-link.active{background:linear-gradient(135deg,rgba(8,145,178,.95),rgba(37,99,235,.95))!important;color:#fff!important;border-color:rgba(34,211,238,.55)!important;box-shadow:0 0 0 1px rgba(34,211,238,.25) inset,0 6px 18px rgba(8,145,178,.25)!important}
+html[data-suri-skin="oled"] .grp-head{color:#7fa8bc!important;letter-spacing:.08em}
+html[data-suri-skin="oled"] .card,html[data-suri-skin="oled"] .panel,html[data-suri-skin="oled"] .modal,html[data-suri-skin="oled"] .v20tile,html[data-suri-skin="oled"] .cf-card,html[data-suri-skin="oled"] .v49-card,html[data-suri-skin="oled"] .cf-section,html[data-suri-skin="oled"] .suri-personal>.sac{background:linear-gradient(160deg,rgba(11,22,32,.96),rgba(6,13,21,.98))!important;border:1px solid #17384a!important;box-shadow:0 1px 0 rgba(34,211,238,.06) inset,0 10px 28px rgba(0,0,0,.32)!important;color:#e6f7fb!important}
+html[data-suri-skin="oled"] .ph,html[data-suri-skin="oled"] .topbar,html[data-suri-skin="oled"] .vds-top{background:linear-gradient(180deg,rgba(7,18,28,.96),rgba(4,11,18,.94))!important;border-bottom:1px solid #163242!important}
+html[data-suri-skin="oled"] h1,html[data-suri-skin="oled"] h2,html[data-suri-skin="oled"] h3{color:#f0fcff!important;letter-spacing:-.01em}
+html[data-suri-skin="oled"] .small,html[data-suri-skin="oled"] .ps,html[data-suri-skin="oled"] p{color:#a8c6d4}
+html[data-suri-skin="oled"] input,html[data-suri-skin="oled"] select,html[data-suri-skin="oled"] textarea{background:#050d15!important;border:1px solid #1b4053!important;color:#edfaff!important;border-radius:7px!important;box-shadow:0 1px 0 rgba(34,211,238,.05) inset}
+html[data-suri-skin="oled"] input:focus,html[data-suri-skin="oled"] select:focus,html[data-suri-skin="oled"] textarea:focus{outline:none!important;border-color:#22d3ee!important;box-shadow:0 0 0 2px rgba(34,211,238,.22)!important}
+html[data-suri-skin="oled"] ::placeholder{color:#6f92a5!important;opacity:1!important}
+html[data-suri-skin="oled"] .btn{border-radius:7px!important;border:1px solid #1b4053!important;background:linear-gradient(180deg,#0b1b27,#08131d)!important;color:#d9f1fa!important;box-shadow:0 1px 0 rgba(255,255,255,.04) inset!important}
+html[data-suri-skin="oled"] .btn:hover{border-color:#22d3ee!important;color:#fff!important;background:linear-gradient(180deg,#0d2533,#0a1a26)!important}
+html[data-suri-skin="oled"] .btn.primary{background:linear-gradient(135deg,#0891b2,#2563eb)!important;border-color:rgba(34,211,238,.65)!important;color:#fff!important;box-shadow:0 2px 0 rgba(255,255,255,.12) inset,0 6px 18px rgba(8,145,178,.28)!important}
+html[data-suri-skin="oled"] table{border-color:#17384a!important}
+html[data-suri-skin="oled"] th{background:#0a1a26!important;color:#a9dcec!important;border-color:#17384a!important;text-transform:uppercase;letter-spacing:.04em;font-size:10px}
+html[data-suri-skin="oled"] td{border-color:#122c3a!important;color:#d7eaf3!important}
+html[data-suri-skin="oled"] tr:hover td{background:rgba(34,211,238,.045)!important}
+html[data-suri-skin="oled"] .modal{border:1px solid #1e4e63!important;border-radius:12px!important;background:linear-gradient(165deg,#0b1722,#060d15)!important;box-shadow:0 0 0 1px rgba(34,211,238,.14),0 24px 70px rgba(0,0,0,.65)!important}
+html[data-suri-skin="oled"] .mh{border-bottom:1px solid #16394b!important;background:linear-gradient(180deg,#0a1a26,#07131c)!important}
+html[data-suri-skin="oled"] .cf-editor-head{background:linear-gradient(135deg,#06131f,#082231 55%,#0d2742)!important;border-bottom:1px solid #1b5168!important;border-radius:12px!important}
+html[data-suri-skin="oled"] .cf-bill-summary>div{background:linear-gradient(180deg,#08131d,#050c13)!important;border:1px solid #1b4053!important}
+html[data-suri-skin="oled"] .cf-bill-summary b{color:#22d3ee!important}
+html[data-suri-skin="oled"] .cf-bill-row{border-bottom:1px dotted #1b3c4d!important}
+html[data-suri-skin="oled"]::-webkit-scrollbar{width:10px;height:10px}
+html[data-suri-skin="oled"]::-webkit-scrollbar-track{background:#040a11}
+html[data-suri-skin="oled"]::-webkit-scrollbar-thumb{background:#163a4b;border:2px solid #040a11;border-radius:6px}
+html[data-suri-skin="oled"]::-webkit-scrollbar-thumb:hover{background:#1e5269}
+html[data-suri-skin="oled"] *{scrollbar-color:#163a4b #040a11}
+#suri-update-banner{background:linear-gradient(160deg,rgba(8,18,28,.97),rgba(5,12,20,.98))!important;border:1px solid rgba(34,211,238,.45)!important;color:#e9fbff!important}
+#suri-update-banner strong{color:#fff!important}
+#suri-update-banner small{color:#a8c8d7!important}
+@media(prefers-reduced-motion:reduce){html[data-suri-skin="oled"] body::before{animation:none!important}}
+</style>
+<script id="suri-oled-polish-js">
+(function(){'use strict';const KEY='suri.dashboard.skin.v1';try{const cur=document.documentElement.dataset.suriSkin;const saved=localStorage.getItem(KEY);if(!saved&&window.SuriAppearance?.apply){window.SuriAppearance.apply('oled')}else if(cur&&cur!=='oled'){/* respect user-selected theme */}}catch(e){}})();
+</script>
 </body>
 </html>
