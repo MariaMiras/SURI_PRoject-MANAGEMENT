@@ -30724,23 +30724,28 @@ function field(f,value,onchange){
  input.addEventListener('input',()=>onchange(input.value));input.addEventListener('change',()=>onchange(input.value));return input;
 }
 function paper(d,r,blank=false,extra=0){
- const meta=r.meta||{},p=h('article',{class:'cf-paper'},
- h('header',{},...(r.logo&&!blank?[h('img',{src:r.logo,alt:'Company logo',class:'cf-logo'})]:[]),h('div',{},h('strong',{},'SURI'),h('h1',{},d.title),h('small',{},'Controlled document · '+(blank?'Blank template':r.status||'Draft')))));
- const pairs=fs=>h('dl',{class:'cf-pairs'},fs.flatMap(f=>[h('dt',{},f.key),h('dd',{},txt(meta[f.key])||' ')]));
- p.append(h('p',{class:'cf-reference'},'Reference guidance: '+d.ref),pairs(common.slice(0,7)),pairs(d.fields));
+ const meta=r.meta||{},p=h('article',{class:'cf-paper cf-bill'});
+ const acct=[['Document No.',meta['Document number']||'—'],['Revision',meta.Revision||'—'],['Date',meta.Date||'—'],['Status',blank?'Blank template':(r.status||'Draft')]];
+ p.append(h('header',{class:'cf-bill-header'},
+   ...(r.logo&&!blank?[h('img',{src:r.logo,alt:'Company logo',class:'cf-logo'})]:[]),
+   h('div',{class:'cf-bill-title'},h('strong',{},'SURI · CONTROLLED DOCUMENT'),h('h1',{},d.title),h('small',{},d.ref)),
+   h('div',{class:'cf-bill-account'},...acct.map(([k,v])=>h('div',{},h('span',{},k),h('b',{},v))))));
+ const pairs=(fs,cls='')=>h('dl',{class:'cf-bill-pairs '+cls},fs.flatMap(f=>[h('dt',{},f.key),h('dd',{},txt(meta[f.key])||'—')]));
+ p.append(h('section',{class:'cf-bill-box'},h('h3',{},'Document information'),pairs(common.slice(0,7))));
+ if(d.fields.length)p.append(h('section',{class:'cf-bill-box'},h('h3',{},'Form details'),pairs(d.fields)));
  if(d.guide)p.append(h('p',{class:'cf-guide'},'Hierarchy of controls: Elimination → Substitution → Engineering → Administrative → PPE.'));
  d.tables.forEach((t,j)=>{
   const rows=[...(r.tables?.[j]||[]),...Array.from({length:extra},()=>[])];
-  p.append(h('h3',{},t.title),h('table',{},h('thead',{},h('tr',{},t.cols.map(f=>h('th',{},f.key)))),h('tbody',{},rows.map(row=>h('tr',{},t.cols.map((f,i)=>h('td',{},txt(row[i])||' ')))))));
+  p.append(h('section',{class:'cf-bill-box cf-bill-table-box'},h('h3',{},t.title),h('table',{class:'cf-bill-table'},h('thead',{},h('tr',{},t.cols.map(f=>h('th',{},f.key)))),h('tbody',{},rows.map(row=>h('tr',{},t.cols.map((f,i)=>h('td',{},txt(row[i])||'—'))))))));
  });
- d.sections.forEach(s=>p.append(h('h3',{},s.title),pairs(s.fields)));
- p.append(h('h3',{},'Document review and authorization'),pairs(common.slice(7)));
+ d.sections.forEach(s=>p.append(h('section',{class:'cf-bill-box'},h('h3',{},s.title),pairs(s.fields))));
+ p.append(h('section',{class:'cf-bill-box'},h('h3',{},'Review and authorization'),pairs(common.slice(7))));
  if(!blank&&r.signatures&&Object.values(r.signatures).some(Boolean)){p.append(h('h3',{},'Signatures'),h('div',{class:'cf-sig-grid'},...[['prepared','Prepared by'],['reviewed','Reviewed by'],['approved','Approved by']].map(([k,l])=>h('div',{class:'cf-sig-box'},r.signatures[k]?h('img',{src:r.signatures[k],alt:l+' signature'}):null,h('span',{},l))))) }
  if(!blank&&r.attachments?.length){p.append(h('h3',{},'Evidence / attachments'),...r.attachments.map(a=>h('figure',{},suriSafePhoto(a.data)?h('img',{src:a.data,alt:a.name}):null,h('figcaption',{},a.name+' · '+Math.ceil(a.size/1024)+' KB'))))}
  p.append(h('p',{class:'cf-footnote'},'Template reference only. Verify applicable edition, criteria, site procedure and competent-person authorization. Entered names and status are manually recorded, not authenticated approvals.'));
  return p;
 }
-const PRINT='*{box-sizing:border-box}body{margin:0;background:#eef3f7;color:#132a3a;font:11px Inter,Arial,sans-serif}.cf-paper{background:#fff;margin:14px auto;padding:22px 24px;max-width:1080px;border-radius:18px;box-shadow:0 10px 30px rgba(16,42,67,.12);overflow:hidden}header{background:linear-gradient(135deg,#0b1b2b,#123b52 55%,#1c5d74);color:#fff;padding:18px 20px;border-radius:14px;display:flex;align-items:center;gap:14px;margin-bottom:14px}header img{max-height:56px;max-width:150px;background:#fff;border-radius:10px;padding:5px}header strong{letter-spacing:.12em;font-size:12px;opacity:.8}h1{font-size:20px;margin:2px 0}h3{color:#0f3348;font-size:12px;margin:16px 0 6px;padding-left:8px;border-left:4px solid #22a7c9}p,dd,td{overflow-wrap:anywhere;white-space:pre-wrap}.cf-reference{font-size:10px;color:#5b7385;background:#f0f7fa;border:1px solid #d9e8ef;border-radius:9px;padding:7px 10px}.cf-pairs{display:grid;grid-template-columns:minmax(120px,.9fr) minmax(0,1.6fr);margin:6px 0 10px;border:1px solid #dbe7ee;border-radius:10px;overflow:hidden}.cf-pairs dt,.cf-pairs dd{margin:0;padding:7px 9px;border-bottom:1px solid #e3edf3;min-height:26px}.cf-pairs dt{background:#f1f7fa;font-weight:700;color:#36566a}.cf-pairs dt:last-of-type,.cf-pairs dd:last-of-type{border-bottom:0}table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;font-size:10px;border:1px solid #dbe7ee;border-radius:10px;overflow:hidden}th,td{border-bottom:1px solid #e3edf3;border-right:1px solid #eef4f8;padding:6px 7px;vertical-align:top;overflow-wrap:anywhere}th{background:#eaf4f8;color:#14384c;text-align:left;font-weight:700}thead{display:table-header-group}tr,figure{break-inside:avoid}h3{break-after:avoid}img{max-width:100%;max-height:170px;object-fit:contain}figure{margin:8px 0;border:1px solid #dbe7ee;border-radius:10px;padding:6px}figcaption{font-size:10px;color:#5b7385}.cf-footnote{font-size:9px;color:#5b7385;border-top:1px solid #dbe7ee;padding-top:8px;margin-top:12px}.cf-sig-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}.cf-sig-box{border:1px solid #dbe7ee;border-radius:10px;padding:8px;background:#f8fbfd}.cf-sig-box img{max-height:42px;display:block;margin-bottom:4px}.cf-sig-box span{font-size:9.5px;color:#5b7385}@media print{body{background:#fff}.cf-paper{box-shadow:none;border-radius:0;margin:0;padding:0}.cf-pairs,table{border-color:#b7c9d4}}';
+const PRINT='*{box-sizing:border-box}body{margin:0;background:#eef3f7;color:#132a3a;font:11px Inter,Arial,sans-serif}.cf-paper{background:#fff;margin:14px auto;padding:22px 24px;max-width:1080px;border-radius:18px;box-shadow:0 10px 30px rgba(16,42,67,.12);overflow:hidden}header{background:linear-gradient(135deg,#0b1b2b,#123b52 55%,#1c5d74);color:#fff;padding:18px 20px;border-radius:14px;display:flex;align-items:center;gap:14px;margin-bottom:14px}header img{max-height:56px;max-width:150px;background:#fff;border-radius:10px;padding:5px}header strong{letter-spacing:.12em;font-size:12px;opacity:.8}h1{font-size:20px;margin:2px 0}h3{color:#0f3348;font-size:12px;margin:16px 0 6px;padding-left:8px;border-left:4px solid #22a7c9}p,dd,td{overflow-wrap:anywhere;white-space:pre-wrap}.cf-reference{font-size:10px;color:#5b7385;background:#f0f7fa;border:1px solid #d9e8ef;border-radius:9px;padding:7px 10px}.cf-pairs{display:grid;grid-template-columns:minmax(120px,.9fr) minmax(0,1.6fr);margin:6px 0 10px;border:1px solid #dbe7ee;border-radius:10px;overflow:hidden}.cf-pairs dt,.cf-pairs dd{margin:0;padding:7px 9px;border-bottom:1px solid #e3edf3;min-height:26px}.cf-pairs dt{background:#f1f7fa;font-weight:700;color:#36566a}.cf-pairs dt:last-of-type,.cf-pairs dd:last-of-type{border-bottom:0}table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;font-size:10px;border:1px solid #dbe7ee;border-radius:10px;overflow:hidden}th,td{border-bottom:1px solid #e3edf3;border-right:1px solid #eef4f8;padding:6px 7px;vertical-align:top;overflow-wrap:anywhere}th{background:#eaf4f8;color:#14384c;text-align:left;font-weight:700}thead{display:table-header-group}tr,figure{break-inside:avoid}h3{break-after:avoid}img{max-width:100%;max-height:170px;object-fit:contain}figure{margin:8px 0;border:1px solid #dbe7ee;border-radius:10px;padding:6px}figcaption{font-size:10px;color:#5b7385}.cf-footnote{font-size:9px;color:#5b7385;border-top:1px solid #dbe7ee;padding-top:8px;margin-top:12px}.cf-sig-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}.cf-sig-box{border:1px solid #dbe7ee;border-radius:10px;padding:8px;background:#f8fbfd}.cf-sig-box img{max-height:42px;display:block;margin-bottom:4px}.cf-sig-box span{font-size:9.5px;color:#5b7385}@media print{body{background:#fff}.cf-paper{box-shadow:none;border-radius:0;margin:0;padding:0}.cf-pairs,table{border-color:#b7c9d4}}.cf-bill{background:#fff;border:1px solid #cfdce6;border-radius:6px;padding:0!important;max-width:1120px;font:11px/1.5 Arial,Helvetica,sans-serif;color:#162d3f;box-shadow:0 12px 34px rgba(10,30,45,.16)!important}.cf-bill-header{display:grid!important;grid-template-columns:auto 1fr auto;align-items:center!important;gap:16px!important;background:#fff!important;color:#162d3f!important;border-bottom:4px solid #f26522!important;border-radius:0!important;padding:16px 20px!important;margin:0!important}.cf-bill-header .cf-logo{max-height:62px;max-width:150px;border:1px solid #d7e2ea;border-radius:6px;padding:4px;background:#fff}.cf-bill-title strong{display:block;font-size:9.5px;letter-spacing:.14em;color:#f26522;font-weight:800}.cf-bill-title h1{margin:3px 0 2px!important;font-size:20px;line-height:1.2;color:#10324d}.cf-bill-title small{font-size:9.5px;color:#5d7385}.cf-bill-account{display:grid!important;grid-template-columns:auto auto;gap:3px 14px;background:#f4f8fb;border:1px solid #cfdce6;border-radius:8px;padding:9px 12px;min-width:235px}.cf-bill-account div{display:flex;flex-direction:column;line-height:1.25}.cf-bill-account span{font-size:8px;text-transform:uppercase;letter-spacing:.07em;color:#6b8090;font-weight:700}.cf-bill-account b{font-size:10.5px;color:#10324d;overflow-wrap:anywhere}.cf-bill-box{margin:14px 18px;border:1px solid #cfdce6;border-radius:8px;overflow:hidden;background:#fff}.cf-bill-box h3{display:block!important;margin:0!important;padding:7px 11px!important;background:#eef4f8!important;border:0!important;border-bottom:1px solid #cfdce6!important;border-left:4px solid #f26522!important;color:#10324d!important;font-size:10px!important;letter-spacing:.08em;text-transform:uppercase}.cf-bill-pairs{display:grid!important;grid-template-columns:minmax(130px,.75fr) minmax(0,1.5fr) minmax(130px,.75fr) minmax(0,1.5fr)!important;margin:0!important;border:0!important;border-radius:0!important;overflow:visible!important;font-size:10px}.cf-bill-pairs dt,.cf-bill-pairs dd{margin:0!important;padding:6px 10px!important;border-bottom:1px dotted #d6e2ea!important;min-height:25px}.cf-bill-pairs dt{background:#fafcfe;color:#526a7b;font-weight:700;font-size:9px;text-transform:uppercase;letter-spacing:.03em}.cf-bill-pairs dd{color:#162d3f;font-weight:600}.cf-bill-pairs dt:nth-last-of-type(1),.cf-bill-pairs dd:nth-last-of-type(1){border-bottom:0}.cf-bill-table-box{padding-bottom:0}.cf-bill-table{width:100%;border-collapse:collapse;border:0!important;border-radius:0!important;font-size:9.5px}.cf-bill-table th{background:#f7fafc!important;color:#10324d;text-transform:uppercase;letter-spacing:.03em;font-size:8.5px;border-bottom:1px solid #cfdce6!important;border-right:1px solid #e1eaf0;padding:6px 8px}.cf-bill-table td{border-bottom:1px dotted #d6e2ea!important;border-right:1px solid #edf3f7;padding:6px 8px;min-height:22px}.cf-bill-table tr:last-child td{border-bottom:0!important}.cf-bill .cf-guide{margin:0 18px 12px;padding:8px 11px;background:#fff8f2;border:1px solid #f6d7c2;border-radius:6px;color:#6d3c1b;font-size:9.5px}.cf-bill .cf-footnote{margin:12px 18px 16px!important;padding-top:8px;border-top:1px solid #d6e2ea!important;font-size:8.5px;color:#6b8090}.cf-bill .cf-sig-grid,.cf-bill>h3,.cf-bill>figure{margin-left:18px;margin-right:18px}@media(max-width:720px){.cf-bill-header{grid-template-columns:1fr!important}.cf-bill-pairs{grid-template-columns:minmax(110px,.9fr) minmax(0,1.6fr)!important}}@media print{@page{size:A4 landscape;margin:9mm}.cf-bill{box-shadow:none!important;border:1px solid #b8c8d3!important}.cf-bill-box,.cf-bill-pairs tr,.cf-bill-table tr{break-inside:avoid}}';
 function htmlDoc(d,r,blank,extra,format,orientation){
  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>SURI construction form</title><style>@page{size:'+format+' '+orientation+';margin:12mm}'+PRINT+'</style></head><body>'+paper(d,r,blank,extra).outerHTML+'</body></html>';
 }
@@ -30777,8 +30782,9 @@ function editor(d,old,refresh){
  if(old?.archived)return toast('Restore this record before editing','warn');
  const r=old?structuredClone(old):fresh(d),body=h('div',{class:'cf-editor'}),inputs={},state=h('select',{'aria-label':'Document status'},...['Draft','For review','Reviewed (recorded)','Issued (recorded)','Closed (recorded)'].map(v=>h('option',{value:v},v))),links=h('p',{class:'small'});state.value=r.status||'Draft';state.onchange=()=>r.status=state.value;
  const setLink=()=>links.textContent='Linked IDs: '+(r.companyId||'No company')+' · '+(r.projectId||'No project');
- function sections(title,fs){const grid=h('div',{class:'cf-fields'});for(const f of fs){const i=field(f,r.meta[f.key],v=>{r.meta[f.key]=v;if(f.key==='Company'){r.companyId='';r.projectId='';setLink()}if(f.key==='Project'){r.projectId='';setLink()}});inputs[f.key]=i;grid.append(h('label',{},f.key,i));}return h('section',{class:'cf-section'},h('h3',{},title),grid)}
+ function sections(title,fs){const grid=h('div',{class:'cf-bill-grid'});for(const f of fs){const i=field(f,r.meta[f.key],v=>{r.meta[f.key]=v;if(f.key==='Company'){r.companyId='';r.projectId='';setLink()}if(f.key==='Project'){r.projectId='';setLink()}});inputs[f.key]=i;grid.append(h('label',{class:'cf-bill-row'},h('span',{class:'cf-bill-label'},f.key),i));}return h('section',{class:'cf-section cf-bill-section'},h('h3',{},title),grid)}
  body.append(h('div',{class:'cf-editor-head'},h('div',{},h('small',{},d.dep+' · '+d.id),h('h2',{},d.title),h('p',{},d.ref)),h('label',{},'Document status (manual)',state)),h('p',{class:'cf-notice'},'Draft template. Applicable standards, edition, criteria and authorizations must be confirmed by qualified project personnel. No automatic safety or quality acceptance.'));
+ body.append(h('div',{class:'cf-bill-summary'},h('div',{},h('span',{},'Document No.'),h('b',{},r.meta['Document number']||'Auto-generated on save')),h('div',{},h('span',{},'Revision'),h('b',{},r.meta.Revision||'00')),h('div',{},h('span',{},'Date'),h('b',{},r.meta.Date||localDate())),h('div',{},h('span',{},'Status'),h('b',{},state.value))));
  body.append(suriRecordLinker((co,pr)=>{if(co){r.companyId=co.id;r.meta.Company=co.name||co.companyName||co.title||co.id;inputs.Company.value=r.meta.Company}if(pr){r.projectId=pr.id;r.meta.Project=pr.name||pr.title||pr.id;inputs.Project.value=r.meta.Project}else if(co){r.projectId='';r.meta.Project='';inputs.Project.value=''}setLink()}),links,sections('Document traceability',common.slice(0,7)),sections('Form details',d.fields));setLink();
  if(d.guide)body.append(btn('Hierarchy of Controls',()=>suriControlGuide()));
  d.tables.forEach((t,j)=>{
@@ -30794,7 +30800,7 @@ function editor(d,old,refresh){
  let logo=r.logo||r.meta?.['Company logo']||'';
  const logoInput=h('input',{type:'file',accept:'image/png,image/jpeg,image/webp','aria-label':'Upload company logo'}),logoPrev=h('img',{alt:'Company logo preview',style:{maxHeight:'64px',display:logo?'block':'none'}});if(logo)logoPrev.src=logo;
  logoInput.onchange=()=>{const f=logoInput.files[0];if(!f)return;if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>2*1024*1024)return toast('Choose PNG, JPEG or WebP logo up to 2 MB','crit');fileData(f).then(data=>{logo=data;r.logo=data;r.meta['Company logo']=data;logoPrev.src=data;logoPrev.style.display='block'}).catch(()=>toast('Logo could not be read','crit'))};
- const logoSection=h('section',{class:'cf-section cf-brand-section'},h('h3',{},'Company logo & branding'),h('div',{class:'cf-logo-row'},logoPrev,logoInput,btn('Remove logo',()=>{logo='';delete r.logo;r.meta['Company logo']='';logoPrev.removeAttribute('src');logoPrev.style.display='none'})));
+ const logoSection=h('section',{class:'cf-section cf-brand-section'},h('h3',{},'Company logo upload'),h('div',{class:'cf-logo-row'},logoPrev,logoInput,btn('Remove logo',()=>{logo='';delete r.logo;r.meta['Company logo']='';logoPrev.removeAttribute('src');logoPrev.style.display='none'})));
  r.signatures=r.signatures||{};
  const sigCards=[['prepared','Prepared by'],['reviewed','Reviewed by'],['approved','Approved by']].map(([key,label])=>{
    const canvas=h('canvas',{class:'cf-sigpad',width:'420',height:'130','aria-label':label+' signature'});
@@ -30836,7 +30842,7 @@ function editor(d,old,refresh){
    );
  });
  const sigSection=h('section',{class:'cf-section cf-sign-section'},h('h3',{},'Signatures'),h('div',{class:'cf-sign-grid'},...sigCards));
- body.append(logoSection,sigSection);
+ body.insertBefore(logoSection, body.children[3]||null); body.append(sigSection);
  function drawFiles(){items.replaceChildren(...r.attachments.map((a,i)=>h('div',{class:'cf-file'},suriSafePhoto(a.data)?h('img',{src:a.data,alt:a.name}):suriSidebarIcon('document'),h('span',{},a.name+' · '+Math.ceil(a.size/1024)+' KB'),btn('Preview',()=>attachmentPreview(a)),btn('Download',async()=>{try{suriMasterDownload(a.name,await fetch(a.data).then(r=>r.blob()))}catch(e){toast(e.message,'crit')}}),btn('Remove',()=>{r.attachments.splice(i,1);drawFiles()}))))}
  let uploading=false;files.onchange=async()=>{uploading=true;files.disabled=true;try{for(const f of files.files){if(f.size>8*1024*1024||r.attachments.reduce((n,a)=>n+a.size,0)+f.size>20*1024*1024){toast('File exceeds evidence limit: '+f.name,'warn');continue}r.attachments.push({id:uid(),name:f.name,mime:f.type,size:f.size,data:await fileData(f)})}drawFiles()}catch(e){toast(e.message,'crit')}finally{uploading=false;files.disabled=false;files.value=''}};drawFiles();body.append(evidence);
  let m,busy=false;const saveBtn=btn('Save record',async()=>{if(busy||uploading)return toast('Please wait for ongoing operation','warn');busy=true;saveBtn.disabled=true;try{await save(d,r,old);m.close();toast('Construction form saved','ok');if(refresh)await refresh();else renderShell()}catch(e){toast('Save failed: '+e.message,'crit')}finally{busy=false;saveBtn.disabled=false}},true);
@@ -171748,7 +171754,101 @@ try{
 })();
 })();
 </script>
-<script id="suri-vds-update-note">(function(){try{if(typeof DB==='undefined')return;const id='suri-update:vds-workspace-fullpage';DB.get('notifications',id).then(async ex=>{if(ex)return;const note={id,source:'update',sourceId:id,title:'Design Studio updated: full-page workspace, collapsible panels, icon-only items',message:'Canvas now fills the page by default. Element Library and Properties/Layers panels are hidden and can be opened with the header/edge icons. Element items are icon-only grouped by category with tooltips; top toolbar and selection toolbar are compact icons.',category:'Update',severity:'normal',route:'suri-v49-design-studio',read:false,dismissed:false,resolved:false,done:false,managed:false,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};await DB.put('notifications',note);if(typeof v23RefreshNotifications==='function'){try{await v23RefreshNotifications()}catch(e){}}if(typeof window.suriNotifyBanner==='function'){try{window.suriNotifyBanner(note)}catch(e){}}})}catch(e){}})();<\/script>
-<script id="suri-vds-update-note">(function(){try{if(typeof DB==='undefined')return;const id='suri-update:vds-workspace-fullpage-v2';DB.get('notifications',id).then(async ex=>{if(ex)return;const note={id,source:'update',sourceId:id,title:'Design Studio & Warehouse Floor Plan updated: full-page workspace, hideable panels, icon-only items',message:'Warehouse Floor Plan now opens the same full-page Design Studio workspace as Engineering. Canvas fills the page; Element Library and Properties/Layers are hidden by default and open via header or edge icons. Items are icon-only grouped by category with tooltips.',category:'Update',severity:'normal',route:'suri-v49-design-studio',read:false,dismissed:false,resolved:false,done:false,managed:false,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};await DB.put('notifications',note);if(typeof v23RefreshNotifications==='function'){try{await v23RefreshNotifications()}catch(e){}}if(typeof window.suriNotifyBanner==='function'){try{window.suriNotifyBanner(note)}catch(e){}}})}catch(e){}})();<\/script>
+<script id="suri-vds-update-note">(function(){try{if(typeof DB==='undefined')return;const id='suri-update:vds-workspace-fullpage';DB.get('notifications',id).then(async ex=>{if(ex)return;const note={id,source:'update',sourceId:id,title:'Design Studio updated: full-page workspace, collapsible panels, icon-only items',message:'Canvas now fills the page by default. Element Library and Properties/Layers panels are hidden and can be opened with the header/edge icons. Element items are icon-only grouped by category with tooltips; top toolbar and selection toolbar are compact icons.',category:'Update',severity:'normal',route:'suri-v49-design-studio',read:false,dismissed:false,resolved:false,done:false,managed:false,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};await DB.put('notifications',note);if(typeof v23RefreshNotifications==='function'){try{await v23RefreshNotifications()}catch(e){}}if(typeof window.suriNotifyBanner==='function'){try{window.suriNotifyBanner(note)}catch(e){}}})}catch(e){}})();</script>
+<script id="suri-vds-update-note">(function(){try{if(typeof DB==='undefined')return;const id='suri-update:vds-workspace-fullpage-v2';DB.get('notifications',id).then(async ex=>{if(ex)return;const note={id,source:'update',sourceId:id,title:'Design Studio & Warehouse Floor Plan updated: full-page workspace, hideable panels, icon-only items',message:'Warehouse Floor Plan now opens the same full-page Design Studio workspace as Engineering. Canvas fills the page; Element Library and Properties/Layers are hidden by default and open via header or edge icons. Items are icon-only grouped by category with tooltips.',category:'Update',severity:'normal',route:'suri-v49-design-studio',read:false,dismissed:false,resolved:false,done:false,managed:false,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};await DB.put('notifications',note);if(typeof v23RefreshNotifications==='function'){try{await v23RefreshNotifications()}catch(e){}}if(typeof window.suriNotifyBanner==='function'){try{window.suriNotifyBanner(note)}catch(e){}}})}catch(e){}})();</script>
+<style id="suri-bill-style">
+/* SURI construction / catalog forms — utility-bill style placeholders & info layout */
+.cf-bill-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:2px 0 10px}
+.cf-bill-summary>div{border:1px solid var(--line);border-radius:10px;background:var(--white);padding:8px 10px;display:grid;gap:3px;min-width:0}
+.cf-bill-summary span{font-size:8.5px;font-weight:750;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.cf-bill-summary b{font-size:11.5px;color:var(--forest);overflow-wrap:anywhere}
+.cf-bill-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.cf-bill-row{display:grid;grid-template-columns:minmax(115px,44%) minmax(0,1fr);align-items:center;gap:9px;padding:6px 2px;border-bottom:1px dashed var(--line);min-width:0}
+.cf-bill-row .cf-bill-label{font-size:10px;font-weight:700;letter-spacing:.02em;color:var(--muted);line-height:1.25;overflow-wrap:anywhere}
+.cf-bill-row input,.cf-bill-row select,.cf-bill-row textarea{min-height:34px!important;border-radius:8px!important;font-size:11px!important;background:var(--bg)!important;color:var(--text)!important;border:1px solid var(--line)!important;width:100%}
+.cf-bill-row textarea{min-height:58px!important}
+.cf-bill-row input:focus,.cf-bill-row select:focus,.cf-bill-row textarea:focus{border-color:var(--secondary)!important;box-shadow:0 0 0 3px rgba(84,131,106,.15)!important}
+.cf-bill-section{padding:12px 14px!important}
+.cf-edit-table input,.cf-edit-table select,.cf-edit-table textarea{border-radius:7px!important;min-height:32px!important}
+html[data-suri-skin="oled"] .cf-bill-summary>div{background:linear-gradient(145deg,#0e1a26,#0a111a)!important;border-color:#17303c!important}
+html[data-suri-skin="oled"] .cf-bill-summary b{color:#eefcff!important}
+html[data-suri-skin="oled"] .cf-bill-row{border-bottom-color:#17303c!important}
+html[data-suri-skin="oled"] .cf-bill-row input,html[data-suri-skin="oled"] .cf-bill-row select,html[data-suri-skin="oled"] .cf-bill-row textarea{background:#08121c!important;color:#e6f7fb!important;border-color:#1b3a48!important}
+@media(max-width:900px){.cf-bill-grid{grid-template-columns:1fr!important}.cf-bill-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cf-bill-row{grid-template-columns:1fr;gap:4px}.cf-bill-summary{grid-template-columns:1fr}}
+</style>
+<script id="suri-global-bill">(function(){
+'use strict';if(window.__suriGlobalBill)return;window.__suriGlobalBill=true;
+const css=`
+/* SURI global bill-style document skin for all fillable form previews/prints */
+body:not(.suri-bill-present){font-family:Arial,Helvetica,sans-serif!important;color:#162d3f!important}
+html body .paper,html body .cf-paper,html body .v28-hira-paper,html body .v49-paper,html body .sfs-paper,html body .suri-paper{background:#fff!important;border:1px solid #cfdce6!important;border-radius:6px!important;box-shadow:0 12px 34px rgba(10,30,45,.14)!important;color:#162d3f!important}
+html body .paper{padding:22px 24px!important;max-width:1100px!important}
+html body .cf-paper.cf-bill{border-radius:6px!important}
+html body header,html body .head,html body .v49-paper-head,html body .v28-hira-head,html body .sfs-paper-head,html body .cf-paper>header:not(.cf-bill-header){background:#fff!important;color:#162d3f!important;border-bottom:4px solid #f26522!important;border-radius:0!important;padding:14px 16px!important;margin-bottom:12px!important;text-align:left!important}
+html body .v28-hira-head h2,html body .head h1,html body .v49-paper-head h2,html body .cf-paper h1{color:#10324d!important;margin:2px 0!important}
+html body .v28-hira-head small,html body .v49-paper-head small,html body .head .brand{color:#f26522!important;letter-spacing:.12em!important;font-weight:800!important}
+html body .v28-hira-paper h3,html body .v49-paper-sec h3,html body .paper h2,html body .paper h3,html body .cf-paper>h3{background:#eef4f8!important;color:#10324d!important;border-left:4px solid #f26522!important;border-bottom:1px solid #cfdce6!important;border-radius:6px 6px 0 0!important;padding:7px 10px!important;margin:14px 0 6px!important;font-size:11px!important;letter-spacing:.07em;text-transform:uppercase}
+html body .v28-hira-meta,html body .v49-paper-meta,html body .meta,html body .form-grid{background:#fff!important;border:1px solid #cfdce6!important;border-radius:8px!important;padding:8px!important;gap:6px 12px!important}
+html body .v28-hira-paper input,html body .v28-hira-paper textarea,html body .v28-hira-paper select{border:1px solid #cfdce6!important;border-radius:6px!important;background:#fbfdfe!important;color:#162d3f!important;padding:6px 8px!important}
+html body table{width:100%;border-collapse:collapse!important;border:1px solid #cfdce6!important;border-radius:6px!important;font-size:9.5px!important}
+html body th{background:#eef4f8!important;color:#10324d!important;border:1px solid #cfdce6!important;padding:6px 7px!important;text-transform:uppercase;letter-spacing:.03em;font-size:8.5px!important}
+html body td{border:1px solid #dbe6ed!important;padding:6px 7px!important;vertical-align:top!important}
+html body .v28-hira-paper table td,html body .hira-preview-table td{color:#162d3f!important}
+html body .v28-hira-paper,html body .v28-hira-paper *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+html body .v28-hira-paper{background:#fff!important;color:#162d3f!important}
+html body .v28-hira-paper .v28-hira-notice{background:#fff8f2!important;border:1px solid #f6d7c2!important;border-radius:6px!important;padding:8px 10px!important;color:#6d3c1b!important}
+html body .signatures>div,html body .sign>div,html body .v28-hira-signature,html body .v49-paper-sign>div,html body .suri-gs-card,html body .cf-sig-box{border:1px solid #cfdce6!important;border-radius:8px!important;background:#f7fafc!important;padding:9px 10px!important;min-height:92px!important}
+html body .suri-global-signatures h3,html body .cf-paper h3{letter-spacing:.07em}
+html body .suri-global-signatures ul,html body .note{white-space:pre-wrap}
+html body .suri-global-logo{max-height:60px;max-width:150px;object-fit:contain;background:#fff;border:1px solid #d7e2ea;border-radius:6px;padding:4px;margin-right:12px;vertical-align:middle}
+@media print{html body{background:#fff!important}html body .paper,html body .cf-paper,html body .v28-hira-paper,html body .v49-paper,html body .sfs-paper{box-shadow:none!important;margin:0!important;border-radius:0!important;max-width:none!important}html body table,html body tr,html body .suri-gs-card,html body .v28-hira-signature{break-inside:avoid}}
+`;
+function apply(html){
+  if(typeof html!=='string'||!/<body[\s>]/i.test(html)||html.includes('data-suri-global-bill'))return html;
+  try{
+    const doc=new DOMParser().parseFromString(html,'text/html');if(!doc.body)return html;
+    const st=doc.createElement('style');st.setAttribute('data-suri-global-bill','1');st.textContent=css;doc.head.appendChild(st);
+    let logo='';try{logo=localStorage.getItem('suri.globalDocLogo')||''}catch(e){}
+    if(logo&&/^data:image\/(png|jpeg|webp);base64,/i.test(logo)&&!doc.querySelector('header img, .v49-paper-head img, .cf-logo')){
+      const img=doc.createElement('img');img.className='suri-global-logo';img.alt='Company logo';img.src=logo;
+      const host=doc.querySelector('.v28-hira-head,.v49-paper-head,.head,header,.paper,h1');if(host){if(host.matches('.v28-hira-head,.v49-paper-head,.head,header'))host.insertBefore(img,host.firstChild);else host.parentNode.insertBefore(img,host)}
+    }
+    return '<!doctype html>\n'+doc.documentElement.outerHTML;
+  }catch(e){return html}
+}
+window.SuriBill={apply,css};
+// wrap existing srcdoc hook so every preview gets the bill skin
+try{
+  const d=Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype,'srcdoc');
+  if(d&&d.set&&!d.set.__suriBillWrapped){
+    const prev=d.set;
+    const wrapped=function(v){try{if(typeof v==='string'&&/<body[\s>]/i.test(v))v=apply(v)}catch(e){}return prev.call(this,v)};
+    wrapped.__suriBillWrapped=true;
+    Object.defineProperty(HTMLIFrameElement.prototype,'srcdoc',{configurable:true,enumerable:d.enumerable,get:d.get,set:wrapped});
+  }
+}catch(e){}
+// Global logo uploader for any fillable modal/editor without its own logo control
+function addLogoUI(panel){
+  if(!panel||panel.__suriLogoUI)return;panel.__suriLogoUI=true;
+  const body=panel.querySelector('.mb-body');if(!body)return;
+  if(!body.querySelector('input,textarea,select'))return;
+  if(body.querySelector('[data-suri-global-logo]')||body.querySelector('input[type=file][aria-label*="logo" i]')||body.querySelector('.cf-logo-row'))return;
+  const wrap=document.createElement('div');wrap.className='suri-global-logo-bar';wrap.setAttribute('data-suri-global-logo','1');
+  wrap.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;margin:0 0 10px;border:1px solid var(--line,#dce3de);border-radius:10px;background:var(--bg,#f7f9f7)';
+  const prev=document.createElement('img');prev.alt='Company logo';prev.style.cssText='max-height:42px;max-width:110px;display:none;border:1px solid var(--line,#dce3de);border-radius:7px;background:#fff;padding:3px';
+  let saved='';try{saved=localStorage.getItem('suri.globalDocLogo')||''}catch(e){}
+  if(saved){prev.src=saved;prev.style.display='block'}
+  const lab=document.createElement('strong');lab.textContent='Company logo';lab.style.cssText='font-size:11px;color:var(--forest,#18392e)';
+  const inp=document.createElement('input');inp.type='file';inp.accept='image/png,image/jpeg,image/webp';inp.setAttribute('aria-label','Upload company logo');inp.style.cssText='font-size:10.5px;max-width:210px';
+  const rm=document.createElement('button');rm.type='button';rm.className='btn sm';rm.textContent='Remove logo';
+  inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>2*1024*1024){inp.value='';return}const fr=new FileReader();fr.onload=()=>{try{localStorage.setItem('suri.globalDocLogo',fr.result)}catch(e){}prev.src=fr.result;prev.style.display='block'};fr.readAsDataURL(f)};
+  rm.onclick=()=>{try{localStorage.removeItem('suri.globalDocLogo')}catch(e){}inp.value='';prev.removeAttribute('src');prev.style.display='none'};
+  wrap.append(lab,prev,inp,rm);body.prepend(wrap);
+}
+const obs=new MutationObserver(()=>{document.querySelectorAll('.modal .mb-body').forEach(body=>addLogoUI(body.closest('.modal')))});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>obs.observe(document.body,{childList:true,subtree:true}));else obs.observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
