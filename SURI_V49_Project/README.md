@@ -28,3 +28,7 @@ LOTO, User Profile & Admin, notifications, signatures, logo upload and bill-styl
 - Department forms: Warehouse, QA/QC, Operations and all Master Catalog departments (611 templates)
 - Visual & Engineering Design Studio merged with Warehouse Floor Plan: full-page canvas, hideable floating panels, icon-only grouped element library
 - Update star badge + in-app notifications (10-minute fade, record-change notifications)
+
+## Reference files
+
+`REFERENCE/` keeps the closest base version (`SURI_Department_Module_Organization.html`) and the reference files (`SURI_Reference_UI.html`, `SURI_Master_Forms_Design_Studio.html`, `SURI_Safety_Forms_Library.html`). Older V20–V32 versions were removed.
